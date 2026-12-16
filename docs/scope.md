@@ -1,6 +1,6 @@
 # Phạm vi đề xuất - chitieu (Bot chi tiêu gia đình)
 
-> Trạng thái: Nháp - sửa trực tiếp file này (xóa dòng, đổi Ưu tiên, thêm ghi chú), rồi đổi thành "Đã chốt" và chạy lại /dk:spec
+> Trạng thái:  Đã chốt
 > Nguồn: docs/input/ghi-chu-hop.md, docs/input/README.md
 
 | Mã | Tính năng | Mô tả ngắn | Nguồn | Ưu tiên | Cỡ | Hạng mục báo giá |
