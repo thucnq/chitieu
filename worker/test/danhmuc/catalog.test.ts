@@ -159,9 +159,9 @@ describe('danhmuc', () => {
         db
           .prepare(
             `INSERT INTO txn (id, short_code, kind, amount, category_id, spender_id, entered_by_id, txn_date, created_at, updated_at)
-             VALUES (?, ?, 'chi', ?, 'chi_hieu_hi', '1001', '1002', '2026-01-1${i}', 0, 0)`,
+             VALUES (?, ?, 'chi', ?, 'chi_hieu_hi', '1001', '1002', ?, 0, 0)`,
           )
-          .bind(`txn-hieu-hi-${i}`, code, 100000 * (i + 1)),
+          .bind(`txn-hieu-hi-${i}`, code, 100000 * (i + 1), `2026-01-1${i}`),
       ),
     ])
     try {
