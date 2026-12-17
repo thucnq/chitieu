@@ -1,16 +1,37 @@
 openapi: 3.1.0
 info:
   title: chitieu API
-  version: 0.1.0
+  version: 0.2.0
+  description: |
+    API của Worker chitieu. Hai nhóm:
+    - `POST /telegram`: webhook Telegram (mọi lệnh và nút bấm trong nhóm đi qua đây; danh sách lệnh và AC xem `x-ac`).
+    - `GET /report/*`: API cho trang báo cáo web (React), xác thực bằng token HMAC 7 ngày lấy qua lệnh `/baocao`.
+      Production đặt sau Cloudflare Access; khi `ACCESS_REQUIRED=true` Worker kiểm thêm JWT trong header
+      `Cf-Access-Jwt-Assertion` (aud, chữ ký JWKS, email thuộc 2 email cấu hình), sai thì 403 (AC-BAOCAO-03).
+      Mọi response `/report/*` có `Cache-Control: no-store` và `X-Robots-Tag: noindex, nofollow` (AC-BAOCAO-05).
+    Tiền luôn là số nguyên VND (AC-INV-09). Ngày là ngày lịch Asia/Ho_Chi_Minh `YYYY-MM-DD`, tháng `YYYY-MM`.
+    Lỗi luôn là RFC 9457 `application/problem+json`.
+  license:
+    name: Private
+    url: https://example.invalid/private
 servers:
   - url: /api
 security: []
+tags:
+  - name: system
+    description: Sức khỏe hệ thống
+  - name: telegram
+    description: Webhook bot Telegram
+  - name: report
+    description: Báo cáo web
 paths:
   /health:
     get:
       operationId: getHealth
+      tags: [system]
       summary: Trạng thái Worker và schema D1
-      x-ac: [AC-HEALTH-01]
+      security: []
+      x-ac: [AC-HEALTH-01, AC-HEALTH-02]
       responses:
         '200':
           description: Hoạt động bình thường
@@ -25,13 +46,378 @@ paths:
                   schema: { type: [string, 'null'] }
         default:
           $ref: '#/components/responses/Problem'
+
+  /telegram:
+    post:
+      operationId: postTelegramWebhook
+      tags: [telegram]
+      summary: Nhận update từ Telegram (tin nhắn, lệnh, nút bấm)
+      description: |
+        Thứ tự xử lý: kiểm header secret (thời gian hằng) → kiểm cấu hình → đọc JSON → giành `update_id`
+        (`INSERT OR IGNORE processed_update`, trùng thì 200 ngay) → kiểm chat `GROUP_CHAT_ID` và user trong
+        `MEMBER_IDS` (người lạ, chat lạ, loại update không hỗ trợ: 200, không gọi Telegram, không ghi dữ liệu
+        nghiệp vụ) → định tuyến lệnh / nút / reply / câu tự nhiên.
+        Lỗi nội bộ sau khi đã giành `update_id` vẫn trả 200 để Telegram không gửi lại vô hạn (OQ-13); bot báo
+        "Có lỗi, chưa lưu thay đổi" khi đã biết người gửi.
+        Lệnh: `/help`, `/homnay`, `/tuan`, `/thang [MM/YYYY]`, `/cuatoi`, `/tim <từ khoá>`, `/sua <mã> ...`,
+        `/hoantac <mã>`, `/lichsu [mã]`, `/hanmuc ...`, `/sodu [dauky <số tiền> <dd/mm/yyyy>]`, `/codinh ...`, `/baocao`.
+        `callback_data` (≤ 64 byte): `d:<draftId>:<save|cancel|who|cat|date>[:<giá trị>]`, `t:<txnId>:<edit|del|delok|delno>`,
+        `f:<occurrenceId>:paid`.
+        Không log nội dung tin, số tiền, tên, user_id ở production (AC-DUONGONG-09).
+      security:
+        - telegramSecret: []
+      x-ac:
+        - AC-DUONGONG-01
+        - AC-DUONGONG-02
+        - AC-DUONGONG-03
+        - AC-DUONGONG-04
+        - AC-DUONGONG-05
+        - AC-DUONGONG-06
+        - AC-DUONGONG-07
+        - AC-DUONGONG-08
+        - AC-DUONGONG-09
+        - AC-DUONGONG-10
+        - AC-GHICHI-01
+        - AC-GHICHI-02
+        - AC-GHICHI-03
+        - AC-GHICHI-04
+        - AC-GHICHI-05
+        - AC-GHICHI-06
+        - AC-GHICHI-07
+        - AC-GHICHI-08
+        - AC-GHICHI-09
+        - AC-GHICHI-10
+        - AC-GHICHI-11
+        - AC-GHICHI-12
+        - AC-GHICHI-13
+        - AC-GHICHI-14
+        - AC-GHICHI-15
+        - AC-GHICHI-16
+        - AC-GHICHI-17
+        - AC-SUAXOA-01
+        - AC-SUAXOA-02
+        - AC-SUAXOA-03
+        - AC-SUAXOA-04
+        - AC-SUAXOA-05
+        - AC-SUAXOA-06
+        - AC-SUAXOA-07
+        - AC-SUAXOA-08
+        - AC-SUAXOA-09
+        - AC-SUAXOA-10
+        - AC-SUAXOA-11
+        - AC-SUAXOA-12
+        - AC-SUAXOA-13
+        - AC-SUAXOA-14
+        - AC-SUAXOA-15
+        - AC-LICHSU-01
+        - AC-LICHSU-02
+        - AC-LICHSU-03
+        - AC-LICHSU-04
+        - AC-LICHSU-05
+        - AC-LICHSU-06
+        - AC-LICHSU-07
+        - AC-LICHSU-09
+        - AC-XEMNHANH-01
+        - AC-XEMNHANH-02
+        - AC-XEMNHANH-03
+        - AC-XEMNHANH-04
+        - AC-XEMNHANH-05
+        - AC-XEMNHANH-06
+        - AC-XEMNHANH-07
+        - AC-XEMNHANH-08
+        - AC-XEMNHANH-09
+        - AC-XEMNHANH-10
+        - AC-XEMNHANH-11
+        - AC-XEMNHANH-12
+        - AC-HANMUC-01
+        - AC-HANMUC-02
+        - AC-HANMUC-03
+        - AC-HANMUC-04
+        - AC-HANMUC-05
+        - AC-HANMUC-06
+        - AC-HANMUC-07
+        - AC-HANMUC-08
+        - AC-HANMUC-09
+        - AC-HANMUC-14
+        - AC-HANMUC-15
+        - AC-THUNHAP-01
+        - AC-THUNHAP-02
+        - AC-THUNHAP-03
+        - AC-THUNHAP-04
+        - AC-THUNHAP-05
+        - AC-THUNHAP-06
+        - AC-THUNHAP-07
+        - AC-THUNHAP-08
+        - AC-CODINH-01
+        - AC-CODINH-02
+        - AC-CODINH-03
+        - AC-CODINH-04
+        - AC-CODINH-06
+        - AC-CODINH-07
+        - AC-CODINH-12
+        - AC-CODINH-13
+        - AC-BAOCAO-01
+        - AC-BAOCAO-04
+        - AC-BAOCAO-18
+        - AC-DANHMUC-03
+        - AC-DANHMUC-04
+        - AC-DANHMUC-05
+        - AC-DANHMUC-06
+        - AC-INV-03
+        - AC-INV-04
+        - AC-INV-05
+        - AC-INV-06
+        - AC-INV-10
+        - AC-INV-11
+        - AC-INV-13
+      parameters:
+        - name: X-Telegram-Bot-Api-Secret-Token
+          in: header
+          required: true
+          description: Bằng `TELEGRAM_WEBHOOK_SECRET` (đặt khi gọi `setWebhook` với `secret_token`)
+          schema: { type: string, maxLength: 256 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TelegramUpdate' }
+      responses:
+        '200':
+          description: Đã nhận (kể cả trùng `update_id`, người lạ, update không hỗ trợ, lỗi nội bộ sau khi giành update)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ConfigError'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /report/meta:
+    get:
+      operationId: getReportMeta
+      tags: [report]
+      summary: Danh mục và thành viên cho bộ lọc báo cáo
+      description: Danh mục lấy từ D1 (một nguồn với bot), gồm cả danh mục ngưng dùng để báo cáo tháng cũ hiển thị đúng tên.
+      security:
+        - reportToken: []
+      x-ac: [AC-DANHMUC-04, AC-DANHMUC-05, AC-BAOCAO-02, AC-BAOCAO-03, AC-BAOCAO-05]
+      responses:
+        '200':
+          description: Danh mục và thành viên
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            X-Robots-Tag: { $ref: '#/components/headers/RobotsTag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportMeta' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /report/months/{month}:
+    get:
+      operationId: getMonthReport
+      tags: [report]
+      summary: Báo cáo một tháng (tổng, số dư, hạn mức, danh mục, người, ngày, xu hướng 6 tháng, top 10)
+      security:
+        - reportToken: []
+      x-ac:
+        - AC-BAOCAO-02
+        - AC-BAOCAO-03
+        - AC-BAOCAO-05
+        - AC-BAOCAO-06
+        - AC-BAOCAO-07
+        - AC-BAOCAO-08
+        - AC-BAOCAO-09
+        - AC-BAOCAO-10
+        - AC-BAOCAO-11
+        - AC-BAOCAO-14
+        - AC-BAOCAO-17
+        - AC-DANHMUC-04
+        - AC-DANHMUC-05
+        - AC-INV-01
+        - AC-INV-02
+        - AC-INV-03
+        - AC-INV-04
+        - AC-INV-09
+        - AC-INV-10
+        - AC-INV-11
+        - AC-INV-14
+      parameters:
+        - $ref: '#/components/parameters/Month'
+      responses:
+        '200':
+          description: Báo cáo tháng (tháng rỗng vẫn 200, mọi tổng = 0)
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            X-Robots-Tag: { $ref: '#/components/headers/RobotsTag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MonthReport' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /report/months/{month}/transactions:
+    get:
+      operationId: listMonthTransactions
+      tags: [report]
+      summary: Bảng chi tiết giao dịch của tháng, có lọc và phân trang
+      description: Mới nhất trước (`txn_date` giảm dần, rồi `created_at` giảm dần). Không bao giờ có giao dịch đã xoá.
+      security:
+        - reportToken: []
+      x-ac: [AC-BAOCAO-02, AC-BAOCAO-03, AC-BAOCAO-05, AC-BAOCAO-12, AC-BAOCAO-17, AC-INV-04, AC-INV-12]
+      parameters:
+        - $ref: '#/components/parameters/Month'
+        - name: category
+          in: query
+          description: Mã danh mục (`category.id`); không tồn tại thì 400
+          schema: { type: string, maxLength: 40 }
+        - name: spender
+          in: query
+          description: Người chi / người nhận theo vai trò
+          schema: { type: string, enum: [chong, vo] }
+        - name: type
+          in: query
+          description: thu, chi, co_dinh (chi gắn chi cố định), linh_hoat (chi không gắn chi cố định)
+          schema: { type: string, enum: [thu, chi, co_dinh, linh_hoat] }
+        - name: q
+          in: query
+          description: Từ khoá, so khớp không dấu, không phân biệt hoa thường trên ghi chú và tên danh mục
+          schema: { type: string, minLength: 1, maxLength: 50 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Một trang giao dịch khớp mọi điều kiện lọc
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            X-Robots-Tag: { $ref: '#/components/headers/RobotsTag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransactionPage' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /report/changes:
+    get:
+      operationId: listChanges
+      tags: [report]
+      summary: Lịch sử thay đổi (mọi thực thể), mới nhất trước
+      security:
+        - reportToken: []
+      x-ac: [AC-BAOCAO-02, AC-BAOCAO-03, AC-BAOCAO-05, AC-BAOCAO-13, AC-BAOCAO-17]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Một trang lịch sử thay đổi
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            X-Robots-Tag: { $ref: '#/components/headers/RobotsTag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChangePage' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        default:
+          $ref: '#/components/responses/Problem'
+
 components:
+  securitySchemes:
+    telegramSecret:
+      type: apiKey
+      in: header
+      name: X-Telegram-Bot-Api-Secret-Token
+      description: Secret `TELEGRAM_WEBHOOK_SECRET`, so sánh thời gian hằng; sai hoặc thiếu thì 401
+    reportToken:
+      type: http
+      scheme: bearer
+      description: |
+        Token báo cáo `<exp>.<sig>`: `exp` là epoch giây, `sig` = base64url(HMAC-SHA256(`REPORT_HMAC_KEY`, `exp`)).
+        Web đọc từ `?t=` của link `/baocao` rồi gửi trong `Authorization: Bearer` (không đưa vào URL của API).
+        Thiếu, sai chữ ký, sửa `exp` hoặc hết hạn thì 401.
+
+  parameters:
+    Month:
+      name: month
+      in: path
+      required: true
+      description: Tháng `YYYY-MM`; sai định dạng hoặc tháng 13 thì 400
+      schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' }
+    Page:
+      name: page
+      in: query
+      description: Trang, bắt đầu từ 1; ≤ 0 thì 400
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      description: Số dòng mỗi trang
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+
+  headers:
+    CacheControl:
+      description: Luôn `no-store`
+      schema: { type: string, const: no-store }
+    RobotsTag:
+      description: Luôn `noindex, nofollow`
+      schema: { type: string, const: 'noindex, nofollow' }
+
   responses:
     Problem:
       description: Lỗi theo RFC 9457
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    BadRequest:
+      description: Tham số hoặc body không hợp lệ
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Thiếu hoặc sai secret webhook / token báo cáo (kể cả hết hạn)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Bật `ACCESS_REQUIRED` mà thiếu hoặc sai JWT Cloudflare Access, hoặc email không thuộc 2 thành viên
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ConfigError:
+      description: Thiếu cấu hình (`GROUP_CHAT_ID`, `MEMBER_IDS` không đúng 2 id...); không lộ giá trị
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
   schemas:
     Problem:
       type: object
@@ -41,3 +427,222 @@ components:
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
+
+    Money:
+      type: integer
+      description: VND, số nguyên
+    MonthId:
+      type: string
+      pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+    LocalDate:
+      type: string
+      format: date
+      description: Ngày lịch giờ VN
+
+    TelegramUpdate:
+      type: object
+      description: Update của Telegram Bot API. Chỉ xử lý `message` (có `text`) và `callback_query`; mọi loại khác trả 200 và bỏ qua.
+      required: [update_id]
+      additionalProperties: true
+      properties:
+        update_id: { type: integer }
+        message: { type: object, additionalProperties: true }
+        callback_query: { type: object, additionalProperties: true }
+
+    Role:
+      type: string
+      enum: [chong, vo]
+
+    ReportMeta:
+      type: object
+      required: [categories, members]
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            required: [id, kind, name, active, sortOrder]
+            properties:
+              id: { type: string }
+              kind: { type: string, enum: [chi, thu] }
+              name: { type: string }
+              active: { type: boolean }
+              sortOrder: { type: integer }
+        members:
+          type: array
+          maxItems: 2
+          items:
+            type: object
+            required: [role, name]
+            properties:
+              role: { $ref: '#/components/schemas/Role' }
+              name: { type: string }
+
+    MonthReport:
+      type: object
+      required:
+        [month, asOfDate, income, expense, savings, savingsRate, prevSavingsRate, savingsRateDelta,
+         balance, openingBalanceSet, expenseFixed, expenseFlexible, budgets, expenseByCategory,
+         incomeByCategory, expenseBySpender, byDay, trend, topExpenses]
+      properties:
+        month: { $ref: '#/components/schemas/MonthId' }
+        asOfDate:
+          $ref: '#/components/schemas/LocalDate'
+          description: Ngày cuối tháng, hoặc hôm nay nếu là tháng hiện tại (dùng cho số dư và tốc độ)
+        income: { $ref: '#/components/schemas/Money' }
+        expense: { $ref: '#/components/schemas/Money' }
+        savings:
+          $ref: '#/components/schemas/Money'
+          description: income - expense (có thể âm)
+        savingsRate:
+          type: [number, 'null']
+          description: Phần trăm, 1 chữ số thập phân; null khi income = 0
+        prevSavingsRate: { type: [number, 'null'] }
+        savingsRateDelta:
+          type: [number, 'null']
+          description: Chênh điểm % so với tháng trước; null khi một trong hai tỷ lệ null
+        balance:
+          $ref: '#/components/schemas/Money'
+          description: Số dư quỹ tại asOfDate (đầu kỳ + Σ thu − Σ chi, giao dịch chưa xoá, as_of_date ≤ txn_date ≤ asOfDate)
+        openingBalanceSet: { type: boolean }
+        expenseFixed: { $ref: '#/components/schemas/Money' }
+        expenseFlexible: { $ref: '#/components/schemas/Money' }
+        budgets:
+          type: array
+          items: { $ref: '#/components/schemas/BudgetStatus' }
+        expenseByCategory:
+          type: array
+          description: Giảm dần theo amount
+          items: { $ref: '#/components/schemas/CategoryAmount' }
+        incomeByCategory:
+          type: array
+          items: { $ref: '#/components/schemas/CategoryAmount' }
+        expenseBySpender:
+          type: array
+          items:
+            type: object
+            required: [role, name, amount]
+            properties:
+              role: { $ref: '#/components/schemas/Role' }
+              name: { type: string }
+              amount: { $ref: '#/components/schemas/Money' }
+        byDay:
+          type: array
+          description: Mỗi ngày của tháng một phần tử (28-31)
+          items:
+            type: object
+            required: [date, expense, cumulative, budgetCumulative]
+            properties:
+              date: { $ref: '#/components/schemas/LocalDate' }
+              expense: { $ref: '#/components/schemas/Money' }
+              cumulative: { $ref: '#/components/schemas/Money' }
+              budgetCumulative:
+                type: [integer, 'null']
+                description: hạn mức × ngày ÷ số ngày của tháng (làm tròn xuống); null khi không có hạn mức nào
+        trend:
+          type: array
+          minItems: 6
+          maxItems: 6
+          description: 6 tháng kết thúc ở month, cũ trước
+          items:
+            type: object
+            required: [month, income, expense]
+            properties:
+              month: { $ref: '#/components/schemas/MonthId' }
+              income: { $ref: '#/components/schemas/Money' }
+              expense: { $ref: '#/components/schemas/Money' }
+        topExpenses:
+          type: array
+          maxItems: 10
+          description: Khoản chi lớn nhất; bằng tiền thì ngày mới hơn trước, cùng ngày thì tạo sau trước
+          items: { $ref: '#/components/schemas/TransactionRow' }
+
+    BudgetStatus:
+      type: object
+      required: [scope, categoryId, name, amount, spent, percent, pace, projected, color]
+      properties:
+        scope:
+          type: string
+          description: "`tong` hoặc mã danh mục"
+        categoryId: { type: [string, 'null'] }
+        name: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        spent:
+          $ref: '#/components/schemas/Money'
+          description: Σ chi linh hoạt chưa xoá của phạm vi trong tháng
+        percent: { type: number, description: 'spent ÷ amount × 100, 1 chữ số thập phân' }
+        pace: { type: number, description: '%đã tiêu ÷ %tháng đã qua; tháng đã qua dùng 100%' }
+        projected:
+          $ref: '#/components/schemas/Money'
+          description: spent ÷ số ngày đã qua × số ngày của tháng, làm tròn xuống
+        color:
+          type: string
+          enum: [xanh, vang, do]
+          description: xanh khi pace ≤ 1,0; vàng khi 1,0 < pace ≤ 1,2; đỏ khi pace > 1,2 hoặc percent ≥ 100 (OQ-11)
+
+    CategoryAmount:
+      type: object
+      required: [categoryId, name, active, amount]
+      properties:
+        categoryId: { type: string }
+        name: { type: string }
+        active: { type: boolean }
+        amount: { $ref: '#/components/schemas/Money' }
+
+    TransactionRow:
+      type: object
+      required: [id, shortCode, kind, amount, categoryId, categoryName, spender, spenderName, enteredBy, date, note, fixed, createdAt]
+      properties:
+        id: { type: string }
+        shortCode: { type: string, minLength: 4, maxLength: 4 }
+        kind: { type: string, enum: [chi, thu] }
+        amount: { $ref: '#/components/schemas/Money' }
+        categoryId: { type: string }
+        categoryName: { type: string }
+        spender: { $ref: '#/components/schemas/Role' }
+        spenderName: { type: string }
+        enteredBy: { $ref: '#/components/schemas/Role' }
+        date: { $ref: '#/components/schemas/LocalDate' }
+        note: { type: [string, 'null'] }
+        fixed: { type: boolean, description: Chi cố định (gắn khoản cố định) }
+        createdAt: { type: integer, description: epoch ms UTC }
+
+    TransactionPage:
+      type: object
+      required: [items, page, size, total, totalIncome, totalExpense]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TransactionRow' }
+        page: { type: integer, minimum: 1 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, description: Tổng số dòng khớp bộ lọc }
+        totalIncome: { $ref: '#/components/schemas/Money' }
+        totalExpense: { $ref: '#/components/schemas/Money' }
+
+    ChangeRow:
+      type: object
+      required: [id, at, atLocal, actor, actorName, entity, entityId, entityCode, action, before, after]
+      properties:
+        id: { type: string }
+        at: { type: integer, description: epoch ms UTC }
+        atLocal: { type: string, description: 'dd/mm/yyyy HH:mm giờ VN' }
+        actor: { $ref: '#/components/schemas/Role' }
+        actorName: { type: string }
+        entity: { type: string, enum: [transaction, budget, fixed_template, opening_balance] }
+        entityId: { type: string }
+        entityCode: { type: [string, 'null'] }
+        action: { type: string, enum: [tao, sua, xoa, hoan_tac, xac_nhan] }
+        before: { type: [object, 'null'], additionalProperties: true }
+        after: { type: [object, 'null'], additionalProperties: true }
+
+    ChangePage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ChangeRow' }
+        page: { type: integer, minimum: 1 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer }

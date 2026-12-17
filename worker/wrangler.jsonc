@@ -16,14 +16,29 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "chitieu-prod", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
+  "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup" }],
+  "ai": { "binding": "AI" },
   "vars": { "APP_ENV": "production" },
+  // Cron Triggers theo UTC (ADR 0004). Gói free chỉ cho 5 trigger trên cả tài khoản: mỗi env đúng 1.
+  "triggers": {
+    "crons": [
+      "0 * * * *" // mỗi giờ; scheduled() chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết
+    ]
+  },
   "env": {
     "staging": {
       "name": "chitieu-staging",
       "d1_databases": [
         { "binding": "DB", "database_name": "chitieu-staging", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
-      "vars": { "APP_ENV": "staging" }
+      "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup-staging" }],
+      "ai": { "binding": "AI" },
+      "vars": { "APP_ENV": "staging" },
+      "triggers": {
+        "crons": [
+          "0 * * * *" // mỗi giờ; scheduled() chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết
+        ]
+      }
     }
   }
 }

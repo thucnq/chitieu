@@ -62,19 +62,6 @@ jobs:
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --redact --no-banner --config .gitleaks.toml .
 
-  pipeline:
-    needs: changes
-    if: needs.changes.outputs.pipeline == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults: { run: { working-directory: pipeline } }
-    steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
-      - run: uv sync --locked
-      - run: uv run ruff format --check . && uv run ruff check .
-      - run: uv run pytest -q --cov=src --cov-fail-under=80
-
   worker:
     needs: changes
     if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.web == 'true'

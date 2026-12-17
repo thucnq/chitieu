@@ -1,0 +1,39 @@
+%% L1 ghi khoản chi: thẻ xem trước rồi xác nhận (GHICHI, PARSER, HANMUC). Không lưu khi chưa bấm Lưu.
+sequenceDiagram
+    autonumber
+    actor A as Thành viên A
+    participant TG as Telegram
+    participant W as Worker
+    participant DB as D1
+
+    A->>TG: "rau 30k, ck xăng 80k hôm qua"
+    TG->>W: POST /api/telegram (secret header, update_id)
+    W->>W: so header (thời gian hằng), kiểm cấu hình
+    W->>DB: INSERT OR IGNORE processed_update(update_id)
+    alt update_id đã có
+        W-->>TG: 200 (bỏ qua)
+    end
+    W->>W: whitelist chat + user (người lạ: 200, im lặng)
+    W->>DB: đọc member_alias, category, category_keyword
+    W->>W: parse(text, ctx{now, senderId, aliases, keywords}) - hàm thuần
+    W->>DB: INSERT draft (cho, expires_at = now + 10 phút) × số khoản
+    W->>TG: sendMessage thẻ + nút [Lưu][Người][Danh mục][Ngày][Huỷ]
+    W->>DB: UPDATE draft SET message_id
+    W-->>TG: 200
+
+    A->>TG: bấm Lưu
+    TG->>W: POST /api/telegram (callback_query d:<id>:save)
+    W->>DB: đọc draft
+    alt hết hạn hoặc đã lưu
+        W->>DB: UPDATE draft het_han (nếu hết hạn)
+        W->>TG: answerCallbackQuery "Thẻ đã hết hạn" / "Đã lưu rồi"
+    else còn hạn
+        W->>DB: batch: INSERT txn (draft_id UNIQUE, short_code UNIQUE) + INSERT change_log(tao) + UPDATE draft da_luu
+        W->>DB: tính đã tiêu linh hoạt tháng của danh mục và tổng - INSERT OR IGNORE alert_sent(moc80/moc100)
+        W->>TG: editMessageText "Đã lưu · K7QX" + dòng hạn mức + nút [Sửa][Xoá]
+        W->>TG: answerCallbackQuery
+        opt vừa vượt mốc 80% / 100% lần đầu trong tháng
+            W->>TG: sendMessage cảnh báo
+        end
+    end
+    W-->>TG: 200

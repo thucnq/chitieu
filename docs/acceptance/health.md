@@ -16,8 +16,4 @@
 - **Thì** hiện "Máy chủ: ok (<env>)" / thông báo lỗi có `role="alert"`
 - Ưu tiên: Bắt buộc
 
-### AC-HEALTH-03: Khóa so khớp văn bản
-- **Cho** chuỗi tiếng Việt có dấu, hoa thường, khoảng trắng thừa
-- **Khi** pipeline chuẩn hóa (`fold`)
-- **Thì** ra chữ thường không dấu, gộp khoảng trắng; áp hai lần cho cùng kết quả
-- Ưu tiên: Bắt buộc
+> (cập nhật 2026-12-16) AC-HEALTH-03 (chuẩn hoá văn bản ở pipeline Python) đã bỏ cùng component pipeline (HATANG). Chuẩn hoá không dấu của worker được kiểm ở AC-PARSER-*.
