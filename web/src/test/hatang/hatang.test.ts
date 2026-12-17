@@ -135,7 +135,9 @@ function stripJsonc(text: string): string {
 }
 
 type Conf = Record<string, unknown>
-const CRONS = ['0 20 * * *', '0 0 * * *', '0 14 * * *', '0 1 1 * *']
+const CRONS = ['0 * * * *']
+const OLD_CRONS = ['0 20 * * *', '0 0 * * *', '0 14 * * *', '0 1 1 * *']
+const DISPATCH_TIMES = ['03:00', '07:00', '21:00', '08:00']
 
 describe('AC-HATANG-03: worker/wrangler.jsonc', () => {
   const raw = read('worker/wrangler.jsonc')
@@ -151,10 +153,15 @@ describe('AC-HATANG-03: worker/wrangler.jsonc', () => {
   })
 
   for (const [name, get] of scopes) {
-    it(`AC-HATANG-03: env ${name} có đúng 4 cron`, () => {
+    it(`AC-HATANG-03: env ${name} có đúng 1 cron 0 * * * *`, () => {
       const crons = ((get().triggers as { crons?: string[] } | undefined)?.crons ?? []) as string[]
-      expect(crons).toHaveLength(4)
+      expect(crons).toHaveLength(1)
       expect(new Set(crons)).toEqual(new Set(CRONS))
+    })
+
+    it(`AC-HATANG-03: env ${name} không còn cron cũ`, () => {
+      const crons = ((get().triggers as { crons?: string[] } | undefined)?.crons ?? []) as string[]
+      for (const old of OLD_CRONS) expect(crons).not.toContain(old)
     })
 
     it(`AC-HATANG-03: env ${name} có binding DB, BACKUP, AI`, () => {
@@ -175,13 +182,14 @@ describe('AC-HATANG-03: worker/wrangler.jsonc', () => {
     })
   }
 
-  it('AC-HATANG-03: mỗi dòng cron có chú thích giờ VN (8 dòng)', () => {
-    const lines = raw.split('\n').filter((l) => CRONS.some((c) => l.includes(`"${c}"`)))
-    expect(lines).toHaveLength(8)
+  it('AC-HATANG-03: dòng cron có chú thích giờ VN và bảng rẽ nhánh (2 dòng)', () => {
+    const lines = raw.split('\n').filter((l) => l.includes('0 * * * *'))
+    expect(lines).toHaveLength(2)
     for (const l of lines) {
       const idx = l.indexOf('//', l.lastIndexOf('"'))
       expect(idx, `thiếu chú thích: ${l}`).toBeGreaterThan(-1)
       expect(l.slice(idx)).toContain('giờ VN')
+      for (const t of DISPATCH_TIMES) expect(l.slice(idx), `thiếu ${t}`).toContain(t)
     }
   })
 
