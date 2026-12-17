@@ -1,0 +1,102 @@
+{
+ "red": {
+  "ts": "2026-12-17T09:30:04+00:00",
+  "commit": "1aa5d5d",
+  "results": {
+   "AC-PARSER-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-08": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-09": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-10": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-PARSER-11": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-17T10:02:20+00:00",
+  "commit": "8deca8d",
+  "results": {
+   "AC-PARSER-01": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-01: nhận đúng số tiền các dạng 50k, nghìn, 1tr2, 1,5 triệu, 200.000, lít, củ, cành, không dấu"
+   },
+   "AC-PARSER-02": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-02: số không đơn vị nhỏ hơn 1000 nhân 1000 với confidence thấp, số lớn giữ nguyên"
+   },
+   "AC-PARSER-03": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-03: câu thiếu hoặc sai số tiền cho amount null, confidence 0, không ném lỗi"
+   },
+   "AC-PARSER-04": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-04: từ lương, thưởng, nhận, được trả, thu "
+   },
+   "AC-PARSER-05": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-05: người chi theo bí danh nguyên từ, mặc định là người gửi"
+   },
+   "AC-PARSER-06": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-06: ngày theo giờ Việt Nam, năm trước cho ngày tương lai, ranh giới 23:30"
+   },
+   "AC-PARSER-07": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-07: danh mục theo từ khoá, không khớp thì Khác với confidence thấp"
+   },
+   "AC-PARSER-08": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-08: tách nhiều khoản, mỗi khoản có người chi, danh mục, ngày riêng, không tách nhầm số"
+   },
+   "AC-PARSER-09": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-09: ghi chú là phần chữ còn lại sau khi bỏ số tiền, bí danh, từ chỉ ngày, giữ dấu như người dùng gõ"
+   },
+   "AC-PARSER-10": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-10: hàm thuần, 100 lần ra kết quả giống hệt dù đồng hồ đổi và fetch bị chặn"
+   },
+   "AC-PARSER-11": {
+    "status": "PASS",
+    "test": "parse.test.ts#parser > AC-PARSER-11: từ khoá trong ctx đọc đủ từ file seed SQL"
+   }
+  }
+ }
+}
