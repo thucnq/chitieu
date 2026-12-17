@@ -20,13 +20,13 @@ Production: cùng lệnh, bỏ `--env staging`, người tự chạy.
 ## Môi trường
 - `staging`: `wrangler.jsonc` → `env.staging`, bot và nhóm thử nghiệm. Agent deploy bằng `/dk:ship staging`.
 - Production: cấu hình cấp ngoài cùng, bot và nhóm gia đình, domain `chitieu.<domain>` sau Cloudflare Access.
-- Cron (UTC, cả 2 env): `0 20 * * *` sao lưu (03:00 VN), `0 0 * * *` chi cố định (07:00 VN), `0 14 * * *` tốc độ chi (21:00 VN), `0 1 1 * *` tổng kết (08:00 VN ngày 1).
+- Cron: mỗi env đúng 1 Cron Trigger `0 * * * *` (gói free chỉ cho 5 trên cả tài khoản, ADR 0004). `scheduled()` chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết; các giờ khác không làm gì.
 
 ## Deploy production (thao tác người)
 
 Cách 1 - GitHub Actions (khuyến nghị): Đường dẫn: GitHub repo → Actions → `deploy` → Run workflow → chọn `production` → người duyệt bấm Approve.
 
-Cách 2 - từ máy:
+Cách 2 - từ máy (toàn bộ khối dưới là thao tác người, agent không chạy):
 
 ```bash
 git switch main && git pull
@@ -56,8 +56,13 @@ Không rollback qua một migration đã áp nếu code cũ không chạy đư�
 
 ```bash
 npx wrangler d1 migrations list DB --env staging --remote   # đã áp ở staging và test xong
+```
+
+Production - toàn bộ khối dưới là thao tác người:
+
+```bash
 npx wrangler d1 time-travel info chitieu-prod                # ghi lại bookmark/thời điểm trước khi áp
-npx wrangler d1 migrations list DB --remote                  # production: thao tác người
+npx wrangler d1 migrations list DB --remote
 npx wrangler d1 migrations apply DB --remote
 ```
 
@@ -75,7 +80,7 @@ for t in member member_alias category category_keyword draft fixed_template fixe
 done
 ```
 
-Nạp vào D1 staging (công cụ `tools/restore-backup.*` được thêm cùng tính năng SAOLUU; nó sinh file SQL từ các file NDJSON):
+Nạp vào D1 staging. **Chưa dùng được:** công cụ `tools/restore-backup.mjs` chưa có trong repo, sẽ thêm cùng tính năng SAOLUU (AC-SAOLUU-06); tới lúc đó chỉ dùng "D1 Time Travel". Công cụ sinh file SQL từ các file NDJSON, mở đầu bằng `DELETE FROM` từng bảng (theo thứ tự ngược khoá ngoại) để staging chỉ còn dữ liệu của bản sao lưu, không trộn với dữ liệu cũ:
 
 ```bash
 cd ~/code/chitieu/worker
@@ -108,7 +113,8 @@ Thời điểm ghi theo UTC (giờ VN trừ 7). Lệnh `restore` in ra bookmark 
 ```bash
 NEW=$(openssl rand -hex 32)
 printf '%s' "$NEW" | npx wrangler secret put TELEGRAM_WEBHOOK_SECRET --env staging
-# rồi làm mục "Đăng ký lại webhook" với WEBHOOK_SECRET="$NEW"; xong thì: unset NEW
+# rồi làm mục "Đăng ký lại webhook" với WEBHOOK_SECRET="$NEW", xong thì xoá biến:
+unset NEW
 ```
 
 `REPORT_HMAC_KEY`: đặt giá trị mới làm mọi link báo cáo cũ hết hiệu lực; thành viên gõ `/baocao` để lấy link mới.

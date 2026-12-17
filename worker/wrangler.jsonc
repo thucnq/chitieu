@@ -19,13 +19,10 @@
   "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup" }],
   "ai": { "binding": "AI" },
   "vars": { "APP_ENV": "production" },
-  // Cron Triggers chạy theo UTC (ADR 0004). scheduled() rẽ nhánh theo event.cron.
+  // Cron Triggers theo UTC (ADR 0004). Gói free chỉ cho 5 trigger trên cả tài khoản: mỗi env đúng 1.
   "triggers": {
     "crons": [
-      "0 20 * * *", // 03:00 giờ VN hằng ngày - sao lưu D1 sang R2
-      "0 0 * * *", // 07:00 giờ VN hằng ngày - chi cố định đến hạn, dọn nháp
-      "0 14 * * *", // 21:00 giờ VN hằng ngày - cảnh báo tốc độ chi
-      "0 1 1 * *" // 08:00 giờ VN ngày 1 hằng tháng - tổng kết tháng trước
+      "0 * * * *" // mỗi giờ; scheduled() chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết
     ]
   },
   "env": {
@@ -39,10 +36,7 @@
       "vars": { "APP_ENV": "staging" },
       "triggers": {
         "crons": [
-          "0 20 * * *", // 03:00 giờ VN hằng ngày - sao lưu D1 sang R2
-          "0 0 * * *", // 07:00 giờ VN hằng ngày - chi cố định đến hạn, dọn nháp
-          "0 14 * * *", // 21:00 giờ VN hằng ngày - cảnh báo tốc độ chi
-          "0 1 1 * *" // 08:00 giờ VN ngày 1 hằng tháng - tổng kết tháng trước
+          "0 * * * *" // mỗi giờ; scheduled() chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết
         ]
       }
     }
