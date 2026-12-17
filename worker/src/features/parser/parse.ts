@@ -8,7 +8,11 @@ export interface ParseContext {
   now: number
   /** Member id of the sender: default spender. */
   senderId: string
-  /** Aliases as normally typed, with diacritics, lowercase (e.g. 'chồng', 'ck'). */
+  /**
+   * Aliases, lowercase. A token matches an alias written with diacritics exactly, or an alias's folded form
+   * when the token itself has no diacritics ("bò" never matches "bố"). The seed (member_alias) holds only
+   * folded forms, so the caller must also pass the diacritic spellings (chồng, bố, vợ, mẹ) - see GHICHI.
+   */
   aliases: ReadonlyArray<{ alias: string; spenderId: string }>
   /** Category keywords, lowercase, without diacritics. */
   keywords: ReadonlyArray<{ keyword: string; categoryId: string; kind: Kind }>
@@ -46,6 +50,8 @@ const CONF = {
   spenderDefault: 0.5,
   dateExplicit: 0.95,
   dateDefault: 0.8,
+  dateGuess: 0.3,
+  amountAmbiguous: 0.6,
   categoryMatched: 0.9,
   categoryFallback: 0.3,
 } as const
@@ -86,11 +92,31 @@ function wordMatches(token: Token, word: string): boolean {
   return !tokenHasDiacritics && token.lower === fold(w)
 }
 
+const HAS_DIGIT = /\d/
+
+/** Splits on new line, ";", " / ", commas outside numbers; "và" only when both sides hold a number. */
 function splitItems(text: string): string[] {
-  return text
-    .split(/\n|;|\s\/\s|\s+(?:và|va)\s+|,(?!\d)|(?<!\d),/i)
+  const parts = text
+    .split(/\n|;|\s\/\s|,(?!\d)|(?<!\d),/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0)
+  const items: string[] = []
+  for (const part of parts) {
+    const pieces = part.split(/(\s+(?:và|va)\s+)/i)
+    let current = pieces[0] ?? ''
+    for (let i = 1; i + 1 < pieces.length; i += 2) {
+      const joiner = pieces[i] ?? ''
+      const next = pieces[i + 1] ?? ''
+      if (HAS_DIGIT.test(current) && HAS_DIGIT.test(next)) {
+        items.push(current)
+        current = next
+      } else {
+        current += joiner + next
+      }
+    }
+    items.push(current)
+  }
+  return items.map((s) => s.trim()).filter((s) => s.length > 0)
 }
 
 // ---------- dates ----------
@@ -160,20 +186,37 @@ function extractDate(tokens: Token[], today: VnDay): number | null {
       return thisMonday - 7 * DAY_MS + weekday.mondayOffset * DAY_MS
     }
 
-    const m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(a.lower)
+    const m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(a.lower)
     if (m) {
       const day = Number(m[1])
       const month = Number(m[2])
       const todayYear = new Date(today.dayMs).getUTCFullYear()
-      let ms = validDay(m[3] ? Number(m[3]) : todayYear, month, day)
-      if (ms !== null && !m[3] && ms > today.dayMs) ms = validDay(todayYear - 1, month, day)
+      const year = m[3] === undefined ? todayYear : m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
+      let ms = validDay(year, month, day)
+      if (ms !== null && m[3] === undefined && ms > today.dayMs) ms = validDay(todayYear - 1, month, day)
       if (ms !== null) {
         a.used = true
+        const before = tokens[i - 1]
+        if (before && !before.used && before.folded === 'ngay') before.used = true
         return ms
       }
     }
   }
   return null
+}
+
+/** A date-like phrase the parser does not resolve ("tuần trước", "thứ 2", ...): the default date is then a guess. */
+function hasUnresolvedDatePhrase(tokens: Token[]): boolean {
+  const live = tokens.filter((t) => !t.used)
+  for (let i = 0; i < live.length; i++) {
+    const f = (k: number) => live[i + k]?.folded ?? ''
+    if ((f(0) === 'tuan' || f(0) === 'thang') && (f(1) === 'truoc' || f(1) === 'nay')) return true
+    if (f(0) === 'hom' && f(1) === 'truoc') return true
+    if (f(0) === 'chu' && f(1) === 'nhat') return true
+    const t = live[i]
+    if (t && t.lower === 'thứ' && /^[2-7]$/.test(f(1))) return true
+  }
+  return false
 }
 
 function weekdayAt(tokens: Token[], i: number): { length: number; mondayOffset: number } | null {
@@ -192,6 +235,10 @@ function weekdayAt(tokens: Token[], i: number): { length: number; mondayOffset: 
 
 // ---------- amount ----------
 
+/** Same ceiling as the amount CHECK in worker/migrations/0002_core_schema.sql. */
+const MAX_AMOUNT = 1_000_000_000
+
+/** Unit words, folded. Units that may stand as a separate token after the number. */
 const UNITS: Readonly<Record<string, number>> = {
   k: 1_000,
   nghin: 1_000,
@@ -201,10 +248,12 @@ const UNITS: Readonly<Record<string, number>> = {
   trieu: 1_000_000,
   cu: 1_000_000,
   lit: 1_000_000,
-  d: 1,
   dong: 1,
   vnd: 1,
 }
+
+/** Units accepted only when glued to the number ("50000đ"): a lone "d" is too common as a word. */
+const GLUED_ONLY_UNITS: Readonly<Record<string, number>> = { d: 1 }
 
 const AMOUNT_TOKEN = /^(\d+(?:[.,]\d+)*)([a-z]+)?(\d+)?$/
 
@@ -216,55 +265,89 @@ function numberValue(digits: string, hasUnit: boolean): number {
   return Number(digits.replace(/[.,]/g, ''))
 }
 
+interface AmountCandidate {
+  tokens: Token[]
+  /** null when the expression is out of range (0, too large, unsafe). */
+  amount: number | null
+  /** Has a unit or is a plain number >= 1000; weak = bare number < 1000. */
+  strong: boolean
+}
+
 interface AmountResult {
   amount: number | null
   confidence: number
 }
 
-/** Finds the first amount expression, marks its tokens used. */
-function extractAmount(tokens: Token[]): AmountResult {
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i]
-    if (!t || t.used) continue
-    const m = AMOUNT_TOKEN.exec(t.folded)
-    if (!m || !m[1]) continue
-    const digits = m[1]
-    let unitWord = m[2]
-    const tail = m[3]
-    if (unitWord !== undefined && UNITS[unitWord] === undefined) continue
-    if (tail !== undefined && unitWord === undefined) continue
-
-    t.used = true
-    let consumedNext = 0
-    if (unitWord === undefined) {
-      const next = tokens[i + 1]
-      if (next && !next.used && UNITS[next.folded] !== undefined) {
-        unitWord = next.folded
-        next.used = true
-        consumedNext = 1
-      }
-    }
-    const half = tokens[i + 1 + consumedNext]
-    let addHalf = false
-    if (unitWord !== undefined && half && !half.used && half.folded === 'ruoi') {
-      half.used = true
-      addHalf = true
-    }
-
-    const multiplier = unitWord === undefined ? undefined : UNITS[unitWord]
-    let value = numberValue(digits, multiplier !== undefined)
-    if (tail !== undefined) value += Number(`0.${tail}`)
-    if (addHalf) value += 0.5
-
-    if (multiplier !== undefined) {
-      const amount = Math.round(value * multiplier)
-      return amount > 0 ? { amount, confidence: CONF.amountSure } : { amount: null, confidence: 0 }
-    }
-    if (value <= 0) return { amount: null, confidence: 0 }
-    if (value < 1000) return { amount: Math.round(value * 1000), confidence: CONF.amountBare }
-    return { amount: Math.round(value), confidence: CONF.amountSure }
+function readCandidate(tokens: Token[], i: number, taken: Set<Token>): AmountCandidate | null {
+  const t = tokens[i]
+  if (!t || t.used || taken.has(t)) return null
+  const m = AMOUNT_TOKEN.exec(t.folded)
+  if (!m || !m[1]) return null
+  const digits = m[1]
+  const glued = m[2]
+  const tail = m[3]
+  let multiplier: number | undefined
+  if (glued !== undefined) {
+    multiplier = UNITS[glued] ?? GLUED_ONLY_UNITS[glued]
+    if (multiplier === undefined) return null
+  } else if (tail !== undefined) {
+    return null
   }
-  return { amount: null, confidence: 0 }
+
+  const used: Token[] = [t]
+  if (multiplier === undefined) {
+    const next = tokens[i + 1]
+    const unit = next && !next.used && !taken.has(next) ? UNITS[next.folded] : undefined
+    if (next && unit !== undefined) {
+      multiplier = unit
+      used.push(next)
+    }
+  }
+  let value = numberValue(digits, multiplier !== undefined)
+  if (tail !== undefined) value += Number(`0.${tail}`)
+  const half = tokens[i + used.length]
+  if (multiplier !== undefined && half && !half.used && !taken.has(half) && half.folded === 'ruoi') {
+    used.push(half)
+    value += 0.5
+  }
+
+  let amount: number
+  let strong: boolean
+  if (multiplier !== undefined) {
+    amount = Math.round(value * multiplier)
+    strong = true
+  } else if (value < 1000) {
+    amount = Math.round(value * 1000)
+    strong = false
+  } else {
+    amount = Math.round(value)
+    strong = true
+  }
+  const valid = Number.isSafeInteger(amount) && amount > 0 && amount <= MAX_AMOUNT
+  return { tokens: used, amount: valid ? amount : null, strong }
+}
+
+/**
+ * Collects every amount expression, then picks the last strong one (amounts usually end the message;
+ * earlier numbers are quantities: "mua 2 chai sữa 50k"). With no strong one, the first bare number < 1000
+ * is read as thousands. Marks the chosen tokens used; the others stay in the note.
+ */
+function extractAmount(tokens: Token[]): AmountResult {
+  const taken = new Set<Token>()
+  const candidates: AmountCandidate[] = []
+  for (let i = 0; i < tokens.length; i++) {
+    const c = readCandidate(tokens, i, taken)
+    if (!c) continue
+    candidates.push(c)
+    for (const t of c.tokens) taken.add(t)
+  }
+  const strong = candidates.filter((c) => c.strong)
+  const chosen = strong.length > 0 ? strong[strong.length - 1] : candidates[0]
+  if (!chosen) return { amount: null, confidence: 0 }
+  for (const t of chosen.tokens) t.used = true
+  if (chosen.amount === null) return { amount: null, confidence: 0 }
+  if (!chosen.strong) return { amount: chosen.amount, confidence: CONF.amountBare }
+  return { amount: chosen.amount, confidence: strong.length > 1 ? CONF.amountAmbiguous : CONF.amountSure }
 }
 
 // ---------- spender, kind, category ----------
@@ -313,6 +396,7 @@ function detectCategory(tokens: Token[], kind: Kind, ctx: ParseContext): string 
   return best?.categoryId ?? null
 }
 
+/** Note = the item's words minus amount, alias and date words; kind and category words stay (AC-PARSER-09). */
 function buildNote(tokens: Token[]): string {
   return tokens
     .filter((t) => !t.used)
@@ -343,7 +427,7 @@ function parseItem(segment: string, ctx: ParseContext, today: VnDay): ParsedItem
       amount: amount.confidence,
       kind: kind === 'thu' ? CONF.kindMatched : CONF.kindDefault,
       spender: aliasSpender ? CONF.spenderAlias : CONF.spenderDefault,
-      date: dateMs === null ? CONF.dateDefault : CONF.dateExplicit,
+      date: dateMs !== null ? CONF.dateExplicit : hasUnresolvedDatePhrase(tokens) ? CONF.dateGuess : CONF.dateDefault,
       category: categoryId ? CONF.categoryMatched : CONF.categoryFallback,
     },
   }

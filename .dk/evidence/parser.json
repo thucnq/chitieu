@@ -50,8 +50,8 @@
   }
  },
  "green": {
-  "ts": "2026-12-17T09:31:52+00:00",
-  "commit": "b83bdd9",
+  "ts": "2026-12-17T10:02:20+00:00",
+  "commit": "8deca8d",
   "results": {
    "AC-PARSER-01": {
     "status": "PASS",
@@ -95,7 +95,7 @@
    },
    "AC-PARSER-11": {
     "status": "PASS",
-    "test": "parse.test.ts#parser > AC-PARSER-11: bộ ≥ 60 câu mẫu, mọi trường đã ghi đều khớp, đủ nhóm câu"
+    "test": "parse.test.ts#parser > AC-PARSER-11: từ khoá trong ctx đọc đủ từ file seed SQL"
    }
   }
  }
