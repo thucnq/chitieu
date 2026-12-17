@@ -26,8 +26,8 @@
   }
  },
  "green": {
-  "ts": "2026-12-17T08:49:50+00:00",
-  "commit": "b07d3e5",
+  "ts": "2026-12-17T09:49:03+00:00",
+  "commit": "adbb782",
   "results": {
    "AC-HATANG-01": {
     "status": "PASS",
@@ -42,8 +42,8 @@
     "test": "hatang.test.ts#AC-HATANG-03: worker/wrangler.jsonc > AC-HATANG-03: env staging tồn tại"
    },
    "AC-HATANG-04": {
-    "status": "FAIL",
-    "test": "hatang.test.ts#AC-HATANG-04: bỏ component pipeline > AC-HATANG-04: CI không còn pytest, ruff, uv sync, pipeline"
+    "status": "PASS",
+    "test": "hatang.test.ts#AC-HATANG-04: bỏ component pipeline > AC-HATANG-04: .dk/stack.toml không còn component pipeline"
    },
    "AC-HATANG-05": {
     "status": "PASS",
