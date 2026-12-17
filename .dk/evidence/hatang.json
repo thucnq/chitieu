@@ -1,0 +1,54 @@
+{
+ "red": {
+  "ts": "2026-12-17T08:47:02+00:00",
+  "commit": "1aa5d5d",
+  "results": {
+   "AC-HATANG-01": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-01: docs/dev/setup.md > AC-HATANG-01: mục webhook có secret_token và allowed_updates"
+   },
+   "AC-HATANG-02": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-02: docs/runbook.md > AC-HATANG-02: mục Bot im lặng kiểm getWebhookInfo"
+   },
+   "AC-HATANG-03": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-03: worker/wrangler.jsonc > AC-HATANG-03: mỗi dòng cron có chú thích giờ VN "
+   },
+   "AC-HATANG-04": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-04: bỏ component pipeline > AC-HATANG-04: CI không còn pytest, ruff, uv sync, pipeline"
+   },
+   "AC-HATANG-05": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-05: không có bí mật trong repo > AC-HATANG-05: tài liệu nhắc đủ tên biến"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-17T08:49:50+00:00",
+  "commit": "b07d3e5",
+  "results": {
+   "AC-HATANG-01": {
+    "status": "PASS",
+    "test": "hatang.test.ts#AC-HATANG-01: docs/dev/setup.md > AC-HATANG-01: có đủ 12 mục bắt buộc"
+   },
+   "AC-HATANG-02": {
+    "status": "PASS",
+    "test": "hatang.test.ts#AC-HATANG-02: docs/runbook.md > AC-HATANG-02: có đủ 9 mục tình huống"
+   },
+   "AC-HATANG-03": {
+    "status": "PASS",
+    "test": "hatang.test.ts#AC-HATANG-03: worker/wrangler.jsonc > AC-HATANG-03: env staging tồn tại"
+   },
+   "AC-HATANG-04": {
+    "status": "FAIL",
+    "test": "hatang.test.ts#AC-HATANG-04: bỏ component pipeline > AC-HATANG-04: CI không còn pytest, ruff, uv sync, pipeline"
+   },
+   "AC-HATANG-05": {
+    "status": "PASS",
+    "test": "hatang.test.ts#AC-HATANG-05: không có bí mật trong repo > AC-HATANG-05: tài liệu nhắc đủ tên biến"
+   }
+  }
+ }
+}
