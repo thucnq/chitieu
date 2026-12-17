@@ -60,7 +60,7 @@
 
 ### AC-HANMUC-10: Cảnh báo tốc độ lúc 21:00
 - **Cho** 12/12/2026 (31 ngày, đã qua 12 ngày = 38,7%); hạn mức Đi chợ 3tr đã tiêu 2.100.000 (70%, tốc độ 1,81, dự phóng 5.425.000); Ăn uống 2tr đã tiêu 1.500.000 (dự phóng 3.875.000); Xăng xe 1tr đã tiêu 200.000 (không vượt)
-- **Khi** chạy `scheduled()` với cron `0 14 * * *` lúc 14:00 UTC 12/12
+- **Khi** chạy `scheduled()` với cron `0 * * * *` lúc 14:00 UTC 12/12
 - **Thì** gửi đúng 1 tin gộp gồm 2 dòng, ví dụ "⚠️ Đi chợ: đã tiêu 70% khi tháng mới qua 39%. Cứ đà này cuối tháng vượt ~2,4tr." và dòng tương tự cho Ăn uống; không có dòng Xăng xe; `alert_sent` ghi loại tocdo cho 2 danh mục
 - Ưu tiên: Bắt buộc
 

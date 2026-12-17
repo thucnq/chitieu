@@ -1,14 +1,14 @@
 %% Các job định kỳ (CODINH, HANMUC, BAOCAO, SAOLUU). Mọi job idempotent: chạy lại không tạo trùng.
 sequenceDiagram
     autonumber
-    participant CR as Cron Trigger (UTC)
+    participant CR as Cron Trigger 0 * * * * (UTC)
     participant W as Worker scheduled()
     participant DB as D1
     participant TG as Telegram
     participant R2 as R2 BACKUP
 
     Note over CR,W: 00:00 UTC (07:00 VN) - chi cố định
-    CR->>W: 0 0 * * *
+    CR->>W: 0 * * * * lúc 00:00 UTC
     W->>DB: mẫu active, chưa xoá, first_month ≤ tháng này, đến hạn hôm nay (ngày > số ngày tháng → cuối tháng)
     W->>DB: INSERT OR IGNORE fixed_occurrence UNIQUE(template_id, month)
     opt dòng mới được chèn
@@ -18,19 +18,19 @@ sequenceDiagram
     W->>TG: nhắc 1 lần
 
     Note over CR,W: 14:00 UTC (21:00 VN) - tốc độ chi
-    CR->>W: 0 14 * * *
+    CR->>W: 0 * * * * lúc 14:00 UTC
     W->>DB: INSERT OR IGNORE cron_run(tocdo, ngày VN) - đã có → dừng
     W->>DB: hạn mức hiệu lực tháng + chi linh hoạt - lọc alert_sent tocdo 7 ngày
     W->>DB: INSERT alert_sent(tocdo, scope, ngày VN)
     W->>TG: 1 tin gộp (không gửi nếu rỗng)
 
     Note over CR,W: 01:00 UTC ngày 1 (08:00 VN) - tổng kết tháng trước
-    CR->>W: 0 1 1 * *
+    CR->>W: 0 * * * * lúc 01:00 UTC ngày 1
     W->>DB: INSERT OR IGNORE cron_run(tongket, YYYY-MM) - đã có → dừng
     W->>TG: tổng kết + link báo cáo (token 7 ngày)
 
     Note over CR,W: 20:00 UTC (03:00 VN hôm sau) - sao lưu
-    CR->>W: 0 20 * * *
+    CR->>W: 0 * * * * lúc 20:00 UTC
     loop mỗi bảng (trừ d1_migrations, _cf_*), trang ≤ 1.000 dòng
         W->>DB: SELECT theo khoá chính
     end

@@ -18,7 +18,7 @@
 ### AC-HATANG-03: Cấu hình cron và binding
 - **Cho** `worker/wrangler.jsonc`
 - **Khi** script đọc cấu hình
-- **Thì** cả env mặc định và `staging` có đúng 4 cron `0 20 * * *`, `0 0 * * *`, `0 14 * * *`, `0 1 1 * *`, mỗi cron có chú thích giờ VN; có binding `DB`, `BACKUP` (R2), `AI`; không có giá trị secret trong file
+- **Thì** cả env mặc định và `staging` có đúng 1 cron `0 * * * *` (cập nhật 2026-12-17: gói Workers Free chỉ cho 5 Cron Trigger mỗi tài khoản), dòng cron có chú thích giờ VN và bảng rẽ nhánh (03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết); có binding `DB`, `BACKUP` (R2), `AI`; không có giá trị secret trong file
 - Ưu tiên: Bắt buộc
 
 ### AC-HATANG-04: Bỏ component pipeline Python

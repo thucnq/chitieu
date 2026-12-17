@@ -149,7 +149,7 @@ Lấy từ `nfr-defaults` của dk, điều chỉnh theo ghi chú họp (Cloudfl
 - 2 môi trường, 2 bot riêng: staging (`*.workers.dev`, nhóm thử nghiệm) và production (`chitieu.<domain>`, nhóm gia đình); mỗi môi trường có secrets riêng (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REPORT_HMAC_KEY`) và cấu hình `GROUP_CHAT_ID`, `MEMBER_IDS`.
 - Staging không có Cloudflare Access (dùng `*.workers.dev`); chỉ token HMAC bảo vệ báo cáo staging, và staging chỉ chứa dữ liệu giả.
 - Privacy Mode của bot phải tắt qua @BotFather để bot đọc được mọi tin trong nhóm.
-- Cron khai báo theo UTC: 03:00 VN = `0 20 * * *`, 07:00 VN = `0 0 * * *`, 21:00 VN = `0 14 * * *`, 08:00 VN ngày 1 = `0 1 1 * *`.
+- Cron (cập nhật 2026-12-17): mỗi env đúng 1 Cron Trigger `0 * * * *` (gói Workers Free giới hạn 5 Cron Trigger mỗi tài khoản); `scheduled()` đổi giờ UTC sang giờ VN rồi chạy job đến giờ: 03:00 sao lưu (20:00 UTC hôm trước), 07:00 chi cố định (00:00 UTC), 21:00 tốc độ chi (14:00 UTC), 08:00 ngày 1 tổng kết (01:00 UTC).
 - Repo public: không commit dữ liệu thật, `.dev.vars*`, ảnh chụp có số tiền thật.
 - Nguồn lực: 1 người, 10 giờ/tuần, bắt đầu 2026-12-21. Ước lượng thô ~90 ngày công cho phần bắt buộc - cần `/dk:estimate --no-quote` và có thể cắt bớt theo OQ-3.
 - Quy tắc dự án "không gửi dữ liệu người dùng cho LLM" chặn AIPARSE cho tới khi OQ-1 được chốt.

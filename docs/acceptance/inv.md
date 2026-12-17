@@ -40,7 +40,7 @@
 - Ưu tiên: Bắt buộc
 
 ### AC-INV-07: Cron idempotent
-- **Cho** mọi cron (`0 20 * * *`, `0 0 * * *`, `0 14 * * *`, `0 1 1 * *`) ở mọi ngày trong golden
+- **Cho** cron `0 * * * *` ở mọi giờ chạy job (20:00, 00:00, 14:00 UTC hằng ngày; 01:00 UTC ngày 1) của mọi ngày trong golden
 - **Khi** chạy mỗi cron 2 lần cho cùng thời điểm
 - **Thì** không có thêm `fixed_occurrence`, `alert_sent`, tin Telegram, hay object R2 với khoá mới so với chạy 1 lần
 - Ưu tiên: Bắt buộc

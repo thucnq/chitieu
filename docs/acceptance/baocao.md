@@ -96,7 +96,7 @@
 
 ### AC-BAOCAO-16: Tổng kết tháng lúc 08:00 ngày 1
 - **Cho** dữ liệu golden tháng 12/2026
-- **Khi** `scheduled()` cron `0 1 1 * *` chạy lúc 01:00 UTC 01/01/2027; rồi chạy lại cùng ngày
+- **Khi** `scheduled()` cron `0 * * * *` chạy lúc 01:00 UTC 01/01/2027; rồi chạy lại cùng ngày
 - **Thì** lần đầu gửi 1 tin: "Tổng kết 12/2026: Thu … · Chi … · Tiết kiệm … (…%)", 3 danh mục chi nhiều nhất, số hạn mức bị vượt, và link báo cáo (token 7 ngày); lần chạy lại không gửi thêm
 - Ưu tiên: Bắt buộc
 

@@ -1,11 +1,11 @@
 # Tiêu chí nghiệm thu - Sao lưu sang R2 (SAOLUU)
 
-> Cron 03:00 giờ VN = `0 20 * * *` UTC (ngày VN = ngày UTC + 1). Binding R2 `BACKUP`, khoá `backup/YYYY-MM-DD/<bảng>.ndjson` theo ngày VN.
+> Job 03:00 giờ VN = lần chạy 20:00 UTC của cron `0 * * * *` (ngày VN = ngày UTC + 1). Binding R2 `BACKUP`, khoá `backup/YYYY-MM-DD/<bảng>.ndjson` theo ngày VN.
 > Kiểm chứng: test worker gọi `scheduled()` với R2 và D1 cục bộ của Miniflare, `now` cố định.
 
 ### AC-SAOLUU-01: Sao lưu mọi bảng
 - **Cho** D1 có dữ liệu golden ở mọi bảng nghiệp vụ
-- **Khi** `scheduled()` cron `0 20 * * *` chạy lúc 20:00 UTC 15/12/2026
+- **Khi** `scheduled()` cron `0 * * * *` chạy lúc 20:00 UTC 15/12/2026
 - **Thì** R2 có đúng 1 object `backup/2026-12-16/<bảng>.ndjson` cho mỗi bảng trong D1 (trừ bảng nội bộ `d1_migrations`, `_cf_*`); số dòng của mỗi file = `SELECT COUNT(*)` của bảng; mỗi dòng là 1 object JSON đủ cột
 - Ưu tiên: Bắt buộc
 

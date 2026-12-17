@@ -1,7 +1,7 @@
 # Tiêu chí nghiệm thu - Chi cố định định kỳ (CODINH)
 
 > Cú pháp thêm (mặc định, OQ-23): `/codinh them <tên>; <số tiền | thay doi>; <ngày 1-31>; <danh mục>; <người>`.
-> Cron 07:00 giờ VN = `0 0 * * *` UTC. Lần phát sinh: `fixed_occurrence` UNIQUE(template_id, tháng).
+> Job 07:00 giờ VN = lần chạy 00:00 UTC của cron `0 * * * *`. Lần phát sinh: `fixed_occurrence` UNIQUE(template_id, tháng).
 > Kiểm chứng: test worker qua webhook và `scheduled()` với `now` cố định, chặn `fetch` Telegram.
 
 ### AC-CODINH-01: Thêm khoản cố định
@@ -30,7 +30,7 @@
 
 ### AC-CODINH-05: Gửi nháp số tiền cố định
 - **Cho** mẫu "Tiền nhà" 5tr ngày 5, active
-- **Khi** `scheduled()` cron `0 0 * * *` chạy lúc 00:00 UTC 05/12/2026
+- **Khi** `scheduled()` cron `0 * * * *` chạy lúc 00:00 UTC 05/12/2026
 - **Thì** tạo 1 `fixed_occurrence` (tháng 2026-12, trạng thái cho); gửi tin "📌 Tiền nhà 5.000.000 ₫ · Nhà cửa · Chồng · đến hạn 05/12" với nút [✅ Đã trả]; chưa có giao dịch nào
 - Ưu tiên: Bắt buộc
 
