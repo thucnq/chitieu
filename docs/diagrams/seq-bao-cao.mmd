@@ -1,0 +1,23 @@
+%% L5 báo cáo web (BAOCAO): token HMAC 7 ngày + Cloudflare Access ở production.
+sequenceDiagram
+    autonumber
+    actor A as Thành viên
+    participant TG as Telegram
+    participant ACC as Cloudflare Access
+    participant W as Worker
+    participant DB as D1
+
+    A->>TG: /baocao
+    TG->>W: POST /api/telegram
+    W->>W: token = exp.base64url(HMAC-SHA256(REPORT_HMAC_KEY, exp)), exp = now + 7 ngày
+    W->>TG: sendMessage https://host/?t=token, "Link hết hạn dd/mm HH:mm"
+    A->>ACC: mở link
+    ACC->>A: OTP email (chỉ 2 email)
+    A->>ACC: nhập OTP
+    ACC->>W: GET / (kèm Cf-Access-Jwt-Assertion)
+    W-->>A: SPA (noindex, no-store)
+    A->>ACC: GET /api/report/months/2026-12, Authorization: Bearer token
+    ACC->>W: chuyển tiếp + JWT
+    W->>W: kiểm token (401) rồi JWT aud/chữ ký/email khi ACCESS_REQUIRED (403)
+    W->>DB: truy vấn tổng hợp (prepare/bind), bỏ giao dịch đã xoá
+    W-->>A: 200 JSON (no-store, X-Robots-Tag: noindex, nofollow)

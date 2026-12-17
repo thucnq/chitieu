@@ -1,0 +1,29 @@
+%% C4 mức container - chitieu (bot chi tiêu gia đình). Giờ cron ghi theo UTC (giờ VN trong ngoặc).
+flowchart LR
+    subgraph users[Gia đình - 2 thành viên]
+        tg_user([Thành viên trên Telegram])
+        browser([Thành viên trên trình duyệt mobile])
+    end
+
+    telegram[[Telegram Bot API]]
+    access[["Cloudflare Access<br/>OTP email, 2 email"]]
+    gha[["GitHub Actions<br/>test + deploy staging"]]
+
+    subgraph cf[Cloudflare - free tier]
+        worker["Worker chitieu - TypeScript<br/>POST /api/telegram · GET /api/report/* · GET /api/health<br/>scheduled: 20:00 sao lưu (03:00 VN) · 00:00 chi cố định (07:00 VN)<br/>14:00 tốc độ chi (21:00 VN) · 01:00 ngày 1 tổng kết (08:00 VN)"]
+        assets["Static assets<br/>web React + Vite"]
+        d1[("D1 - SQLite<br/>giao dịch, hạn mức, lịch sử")]
+        r2[("R2 - bucket riêng tư<br/>backup/YYYY-MM-DD/*.ndjson, 90 ngày")]
+        ai["Workers AI<br/>chỉ khi OQ-1 cho phép"]
+    end
+
+    tg_user -->|"tin nhắn, nút bấm"| telegram
+    telegram -->|"webhook + secret header"| worker
+    worker -->|"sendMessage / editMessageText / answerCallbackQuery"| telegram
+    browser -->|"link /baocao?t=token"| access
+    access -->|"JWT Cf-Access-Jwt-Assertion"| worker
+    worker -->|"SPA"| assets
+    worker -->|"prepare/bind, batch"| d1
+    worker -->|"put/list/delete"| r2
+    worker -.->|"tầng 2 parser, tạm tắt"| ai
+    gha -->|"wrangler deploy --env staging"| worker
