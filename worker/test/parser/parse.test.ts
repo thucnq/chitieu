@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import cases from '../fixtures/parser-cases.json'
+import seedSql from '../../migrations/0003_seed_categories.sql?raw'
 import { parse, type ParseContext, type ParsedItem } from '../../src/features/parser/parse'
 
 type Kind = 'chi' | 'thu'
@@ -30,22 +31,15 @@ const VO = 'm-vo'
 // Wed 16/12/2026 10:00 Vietnam time
 const NOW = Date.parse('2026-12-16T03:00:00Z')
 
-// All keyword rows of worker/migrations/0003_seed_categories.sql (lower case, no diacritics).
-const KEYWORDS_BY_CATEGORY: Record<string, string[]> = {
-  chi_an_uong: ['an sang', 'an trua', 'an toi', 'ca phe', 'cafe', 'tra sua', 'pho', 'bun', 'com', 'banh mi', 'nha hang', 'an ngoai'],
-  chi_di_cho: ['di cho', 'rau', 'thit', 'ca', 'trung', 'gao', 'hoa qua', 'trai cay', 'sieu thi', 'gia vi'],
-  chi_xang_xe: ['xang', 'do xang', 'gui xe', 'rua xe', 'sua xe', 've xe', 'grab', 'taxi'],
-  chi_dien_nuoc: ['tien dien', 'tien nuoc', 'internet', 'wifi', 'cap quang', 'hoa don dien'],
-  chi_con_cai: ['hoc phi', 'tien hoc', 'hoc them', 'bim', 'sua bot', 'do choi', 'dong phuc'],
-  chi_y_te: ['thuoc', 'kham', 'benh vien', 'nha thuoc', 'vien phi', 'tiem'],
-  chi_mua_sam: ['quan ao', 'giay', 'my pham', 'shopee', 'lazada', 'tiki', 'mua sam'],
-  chi_hieu_hi: ['dam cuoi', 'mung cuoi', 'dam gio', 'phong bi', 'dam hieu', 'sinh nhat'],
-  chi_nha_cua: ['tien nha', 'thue nha', 'sua nha', 'gia dung', 'noi that', 'gas'],
-  thu_luong: ['luong', 'nhan luong', 'tien luong'],
-  thu_thuong: ['thuong', 'tien thuong', 'thuong tet'],
-  thu_freelance: ['freelance', 'lam them', 'du an'],
-  thu_dau_tu: ['co tuc', 'tien lai', 'lai suat', 'chung khoan'],
+// Keyword rows are read from the seed migration itself (lower case, no diacritics).
+function parseSeedKeywords(sql: string): Array<{ keyword: string; categoryId: string }> {
+  const insert = sql.split('INSERT INTO category_keyword')[1]?.split('INSERT INTO')[0] ?? ''
+  return [...insert.matchAll(/\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/g)].map((m) => ({
+    keyword: m[1] as string,
+    categoryId: m[2] as string,
+  }))
 }
+const SEED_KEYWORDS = parseSeedKeywords(seedSql)
 
 function makeCtx(overrides: Partial<ParseContext> = {}): ParseContext {
   return {
@@ -61,9 +55,11 @@ function makeCtx(overrides: Partial<ParseContext> = {}): ParseContext {
       { alias: 'vk', spenderId: VO },
       { alias: 'mẹ', spenderId: VO },
     ],
-    keywords: Object.entries(KEYWORDS_BY_CATEGORY).flatMap(([categoryId, words]) =>
-      words.map((keyword) => ({ keyword, categoryId, kind: (categoryId.startsWith('thu_') ? 'thu' : 'chi') as Kind })),
-    ),
+    keywords: SEED_KEYWORDS.map(({ keyword, categoryId }) => ({
+      keyword,
+      categoryId,
+      kind: (categoryId.startsWith('thu_') ? 'thu' : 'chi') as Kind,
+    })),
     fallbackCategoryId: { chi: 'chi_khac', thu: 'thu_khac' },
     ...overrides,
   }
@@ -105,6 +101,26 @@ describe('parser', () => {
         expect(item.amount, sentence).toBe(amount)
         expect(item.confidence.amount, sentence).toBeGreaterThanOrEqual(0.9)
       }
+    }
+  })
+
+  it('AC-PARSER-01: nhiều số trong câu thì lấy số có đơn vị cuối cùng, số lớn quá mức là không hợp lệ', () => {
+    const chai = one('mua 2 chai sữa 50k')
+    expect(chai.amount).toBe(50000)
+    expect(chai.confidence.amount).toBeGreaterThanOrEqual(0.9)
+    expect(one('mua 3 quả trứng 30k').amount).toBe(30000)
+
+    const lit = one('đổ 2 lít xăng 50k')
+    expect(lit.amount).toBe(50000)
+    expect(lit.confidence.amount).toBeLessThanOrEqual(0.6)
+
+    expect(one('rau 1tr rưỡi').amount).toBe(1500000)
+    expect(one('cafe 50000đ').amount).toBe(50000)
+
+    for (const text of ['rau 99999999999999999999k', 'rau 2000tr']) {
+      const item = one(text)
+      expect(item.amount, text).toBeNull()
+      expect(item.confidence.amount, text).toBe(0)
     }
   })
 
@@ -162,7 +178,9 @@ describe('parser', () => {
     const kem = one('kem 30k', makeCtx({ senderId: CHONG }))
     expect(kem.spenderId).toBe(CHONG)
     expect(kem.confidence.spender).toBeLessThan(0.6)
-    expect(one('bò 200k').spenderId).toBe(VO)
+    const bo = one('bò 200k')
+    expect(bo.spenderId).toBe(VO)
+    expect(bo.confidence.spender).toBeLessThan(0.6)
 
     // alias of the other member wins over the sender
     expect(one('em mua rau 50k', makeCtx({ senderId: CHONG })).spenderId).toBe(VO)
@@ -188,6 +206,21 @@ describe('parser', () => {
     const lateNight = makeCtx({ now: Date.parse('2026-12-16T16:30:00Z') }) // 23:30 on 16/12 in VN
     expect(one('rau 30k hôm nay', lateNight).date).toBe('2026-12-16')
     expect(one('rau 30k', lateNight).date).toBe('2026-12-16')
+  })
+
+  it('AC-PARSER-06: từ "ngày", năm 2 chữ số, cụm ngày không hiểu được cho confidence thấp', () => {
+    const ngay = one('rau 30k ngày 15/12')
+    expect(ngay.date).toBe('2026-12-15')
+    expect(ngay.note).toBe('rau')
+    expect(one('rau 30k 15/12/26').date).toBe('2026-12-15')
+    expect(one('rau 30k 25/12/25').date).toBe('2025-12-25')
+
+    for (const text of ['xăng 200k tuần trước', 'rau 30k tháng trước', 'rau thứ 2 30k', 'rau 30k hôm trước']) {
+      const item = one(text)
+      expect(item.date, text).toBe('2026-12-16')
+      expect(item.confidence.date, text).toBeLessThan(0.5)
+    }
+    expect(one('rau thứ 2 30k').amount).toBe(30000)
   })
 
   it('AC-PARSER-07: danh mục theo từ khoá, không khớp thì Khác với confidence thấp', () => {
@@ -231,6 +264,14 @@ describe('parser', () => {
     expect(swap.map((i) => i.spenderId)).toEqual([CHONG, VO])
   })
 
+  it('AC-PARSER-08: "và" chỉ tách khi cả hai vế có chữ số', () => {
+    const joint = parse('ck và em ăn phở 100k', makeCtx())
+    expect(joint).toHaveLength(1)
+    expect((joint[0] as ParsedItem).amount).toBe(100000)
+    expect((joint[0] as ParsedItem).spenderId).toBe(CHONG)
+    expect(parse('rau 30k và thịt 120k', makeCtx())).toHaveLength(2)
+  })
+
   it('AC-PARSER-09: ghi chú là phần chữ còn lại sau khi bỏ số tiền, bí danh, từ chỉ ngày, giữ dấu như người dùng gõ', () => {
     expect(one('ck đổ xăng 200k hôm qua').note).toBe('đổ xăng')
     expect(one('Rau 30k').note).toBe('Rau')
@@ -257,6 +298,12 @@ describe('parser', () => {
     for (const r of results) expect(r).toEqual(baseline)
     expect(fetchMock).not.toHaveBeenCalled()
     expect(JSON.stringify(ctx)).toBe(ctxBefore)
+  })
+
+  it('AC-PARSER-11: từ khoá trong ctx đọc đủ từ file seed SQL', () => {
+    expect(SEED_KEYWORDS).toHaveLength(81)
+    expect(SEED_KEYWORDS).toContainEqual({ keyword: 'do xang', categoryId: 'chi_xang_xe' })
+    expect(SEED_KEYWORDS).toContainEqual({ keyword: 'chung khoan', categoryId: 'thu_dau_tu' })
   })
 
   it('AC-PARSER-11: bộ ≥ 60 câu mẫu, mọi trường đã ghi đều khớp, đủ nhóm câu', () => {
