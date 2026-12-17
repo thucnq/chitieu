@@ -3,14 +3,6 @@
 schema = 1
 profile = "py-ts-cloudflare"
 
-[[component]]
-name = "pipeline"
-kind = "python"
-root = "pipeline"
-src_dirs = ["pipeline/src"]
-test_dirs = ["pipeline/tests"]
-read_ok = ["pipeline/pyproject.toml"]
-
 # web trước worker: worker đóng gói web/dist làm static assets
 [[component]]
 name = "web"

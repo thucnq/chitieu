@@ -16,14 +16,35 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "chitieu-prod", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
+  "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup" }],
+  "ai": { "binding": "AI" },
   "vars": { "APP_ENV": "production" },
+  // Cron Triggers chạy theo UTC (ADR 0004). scheduled() rẽ nhánh theo event.cron.
+  "triggers": {
+    "crons": [
+      "0 20 * * *", // 03:00 giờ VN hằng ngày - sao lưu D1 sang R2
+      "0 0 * * *", // 07:00 giờ VN hằng ngày - chi cố định đến hạn, dọn nháp
+      "0 14 * * *", // 21:00 giờ VN hằng ngày - cảnh báo tốc độ chi
+      "0 1 1 * *" // 08:00 giờ VN ngày 1 hằng tháng - tổng kết tháng trước
+    ]
+  },
   "env": {
     "staging": {
       "name": "chitieu-staging",
       "d1_databases": [
         { "binding": "DB", "database_name": "chitieu-staging", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
-      "vars": { "APP_ENV": "staging" }
+      "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup-staging" }],
+      "ai": { "binding": "AI" },
+      "vars": { "APP_ENV": "staging" },
+      "triggers": {
+        "crons": [
+          "0 20 * * *", // 03:00 giờ VN hằng ngày - sao lưu D1 sang R2
+          "0 0 * * *", // 07:00 giờ VN hằng ngày - chi cố định đến hạn, dọn nháp
+          "0 14 * * *", // 21:00 giờ VN hằng ngày - cảnh báo tốc độ chi
+          "0 1 1 * *" // 08:00 giờ VN ngày 1 hằng tháng - tổng kết tháng trước
+        ]
+      }
     }
   }
 }

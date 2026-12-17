@@ -3,6 +3,8 @@ declare namespace Cloudflare {
   interface Env {
     DB: D1Database
     ASSETS: Fetcher
+    BACKUP: R2Bucket
+    AI: Ai
     APP_ENV: string
     ADMIN_TOKEN?: string
   }
