@@ -89,7 +89,7 @@
     {"id": "ghi-chu-04", "text": "Mua thuốc cho con - 50k", "tags": ["ghi-chu", "ac09"], "expect": [{"amount": 50000, "kind": "chi", "spenderId": "m-vo", "date": "2026-12-16", "categoryId": "chi_y_te", "conf": {"amount": [0.9, 1], "spender": [0, 0.59], "date": [0, 0.89], "category": [0.8, 1]}, "note": "Mua thuốc cho con"}]},
     {"id": "thuc-te-01", "text": "mua 2 chai sữa 50k", "tags": ["so-tien", "ac01"], "expect": [{"amount": 50000, "kind": "chi", "conf": {"amount": [0.9, 1]}}]},
     {"id": "thuc-te-02", "text": "mua 3 quả trứng 30k", "tags": ["so-tien", "ac01"], "expect": [{"amount": 30000, "kind": "chi", "spenderId": "m-vo", "date": "2026-12-16", "categoryId": "chi_di_cho", "conf": {"amount": [0.9, 1], "spender": [0, 0.59], "date": [0, 0.89], "category": [0.8, 1]}}]},
-    {"id": "thuc-te-03", "text": "đổ 2 lít xăng 50k", "tags": ["so-tien", "mo-ho", "ac01"], "expect": [{"amount": 50000, "categoryId": "chi_xang_xe", "conf": {"amount": [0, 0.6]}}]},
+    {"id": "thuc-te-03", "text": "đổ 2 lít xăng 50k", "tags": ["so-tien", "ac01"], "expect": [{"amount": 50000, "categoryId": "chi_xang_xe", "conf": {"amount": [0, 0.6]}}]},
     {"id": "thuc-te-04", "text": "rau 99999999999999999999k", "tags": ["so-tien", "mo-ho", "ac03"], "expect": [{"amount": null, "conf": {"amount": [0, 0]}}]},
     {"id": "thuc-te-05", "text": "rau 2000tr", "tags": ["so-tien", "mo-ho", "ac03"], "expect": [{"amount": null, "conf": {"amount": [0, 0]}}]},
     {"id": "thuc-te-06", "text": "rau 1tr rưỡi", "tags": ["so-tien", "ac01"], "expect": [{"amount": 1500000, "kind": "chi", "spenderId": "m-vo", "date": "2026-12-16", "categoryId": "chi_di_cho", "conf": {"amount": [0.9, 1], "spender": [0, 0.59], "date": [0, 0.89], "category": [0.8, 1]}}]},
