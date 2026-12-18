@@ -1,3 +1,4 @@
+import { telegramWebhook } from './features/telegram/webhook'
 import { json, problem } from './http'
 
 type Handler = (req: Request, env: Env) => Promise<Response>
@@ -9,6 +10,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       return json({ status: 'ok', env: env.APP_ENV, schema: row?.value ?? null })
     },
   },
+  '/api/telegram': { POST: telegramWebhook },
 }
 
 export default {
