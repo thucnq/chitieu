@@ -1,0 +1,62 @@
+{
+ "red": {
+  "ts": "2026-12-17T18:12:05+00:00",
+  "commit": "068f3ec",
+  "results": {
+   "AC-DANHMUC-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DANHMUC-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DANHMUC-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DANHMUC-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DANHMUC-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DANHMUC-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-18T03:24:04+00:00",
+  "commit": "2e5bee5",
+  "results": {
+   "AC-DANHMUC-01": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-01: có đủ danh mục chi và thu mặc định, tên duy nhất trong cùng loại"
+   },
+   "AC-DANHMUC-02": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-02: mỗi danh mục trừ Khác có >= 3 từ khoá, từ khoá chữ thường không dấu và duy nhất"
+   },
+   "AC-DANHMUC-03": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-03: bí danh chồng/vợ đúng bộ, duy nhất, parser dùng đúng bảng D1"
+   },
+   "AC-DANHMUC-04": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-04: danh mục mới thêm bằng SQL xuất hiện ở danh sách, /hanmuc và parser mà không sửa mã"
+   },
+   "AC-DANHMUC-05": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-05: ngưng dùng Hiếu hỉ không mất giao dịch cũ, không còn trong lựa chọn và parser"
+   },
+   "AC-DANHMUC-06": {
+    "status": "PASS",
+    "test": "catalog.test.ts#danhmuc > AC-DANHMUC-06: Khác luôn có cho chi và thu, active, parser dùng khi không khớp từ khoá"
+   }
+  }
+ }
+}
