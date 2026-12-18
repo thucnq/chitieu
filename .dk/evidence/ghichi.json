@@ -1,0 +1,76 @@
+{
+ "red": {
+  "ts": "2026-12-18T10:42:18+00:00",
+  "commit": "e260a24",
+  "results": {
+   "AC-GHICHI-01": {
+    "status": "FAIL",
+    "test": "card.test.ts#ghichi card > AC-GHICHI-01: thẻ xem trước cho 1 khoản chi, 5 nút, draft cho hết hạn sau 10 phút"
+   },
+   "AC-GHICHI-02": {
+    "status": "FAIL",
+    "test": "card.test.ts#ghichi card > AC-GHICHI-02: bấm Lưu thì ghi giao dịch, change_log tao, sửa thẻ, answerCallbackQuery"
+   },
+   "AC-GHICHI-03": {
+    "status": "FAIL",
+    "test": "card.test.ts#ghichi card > AC-GHICHI-03: lưu hộ người kia, người chi Chồng, người nhập Vợ, bí danh có dấu cũng nhận"
+   },
+   "AC-GHICHI-04": {
+    "status": "FAIL",
+    "test": "card.test.ts#ghichi card > AC-GHICHI-04: một tin nhiều khoản thì 3 thẻ riêng, bấm Lưu 1 thẻ chỉ lưu thẻ đó"
+   },
+   "AC-GHICHI-05": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-05: huỷ thẻ thì thẻ \"Đã huỷ\" không nút, draft huy, không giao dịch"
+   },
+   "AC-GHICHI-06": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-06: thẻ hết hạn sau 10 phút, 10:09:59 còn lưu được, 10:10:01 thì không"
+   },
+   "AC-GHICHI-07": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-07: bấm Lưu hai lần hoặc đồng thời chỉ ghi 1 giao dịch, lần sau nhận \"Đã lưu rồi\""
+   },
+   "AC-GHICHI-08": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-08: đổi người chi trên thẻ, giữ 5 nút, chưa lưu giao dịch"
+   },
+   "AC-GHICHI-09": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-09: đổi danh mục, chỉ hiện danh mục chi đang dùng, chọn Y tế thì thẻ hiển thị Y tế"
+   },
+   "AC-GHICHI-10": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-10: đổi ngày bằng nút Hôm qua hoặc reply 14/12, ngày tương lai bị từ chối"
+   },
+   "AC-GHICHI-11": {
+    "status": "FAIL",
+    "test": "flow.test.ts#ghichi input handling > AC-GHICHI-11: gọi bot "
+   },
+   "AC-GHICHI-12": {
+    "status": "FAIL",
+    "test": "flow.test.ts#ghichi input handling > AC-GHICHI-12: trò chuyện bình thường không bị trả lời, không gọi Telegram"
+   },
+   "AC-GHICHI-13": {
+    "status": "FAIL",
+    "test": "budget.test.ts#ghichi budget line > AC-GHICHI-13: thẻ Đã lưu có dòng hạn mức, danh mục không có hạn mức thì không có dòng"
+   },
+   "AC-GHICHI-14": {
+    "status": "FAIL",
+    "test": "card.test.ts#ghichi card > AC-GHICHI-14: ghi khoản thu, người nhận là người nhắn, không có dòng hạn mức"
+   },
+   "AC-GHICHI-15": {
+    "status": "FAIL",
+    "test": "flow.test.ts#ghichi input handling > AC-GHICHI-15: số tiền 0 hoặc quá 1 tỷ thì báo lỗi, không tạo draft"
+   },
+   "AC-GHICHI-16": {
+    "status": "FAIL",
+    "test": "buttons.test.ts#ghichi buttons > AC-GHICHI-16: nút của thẻ không tồn tại hoặc bị sửa tay thì báo \"Không tìm thấy thẻ\""
+   },
+   "AC-GHICHI-17": {
+    "status": "FAIL",
+    "test": "perf.test.ts#ghichi perf > AC-GHICHI-17: 20 câu đơn giản với 10.000 giao dịch trong D1, p95 < 800 ms"
+   }
+  }
+ }
+}
