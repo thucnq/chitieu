@@ -29,7 +29,7 @@ export interface Confidence {
 
 export interface ParsedItem {
   amount: number | null
-  /** An amount expression was found but is out of range (0, above 1.000.000.000 ₫): amount is null. */
+  /** An amount with a unit (or >= 1000) was found but is out of range (0, above 1.000.000.000 ₫): amount is null. */
   amountInvalid: boolean
   kind: Kind
   spenderId: string
@@ -348,7 +348,8 @@ function extractAmount(tokens: Token[]): AmountResult {
   const chosen = strong.length > 0 ? strong[strong.length - 1] : candidates[0]
   if (!chosen) return { amount: null, confidence: 0, invalid: false }
   for (const t of chosen.tokens) t.used = true
-  if (chosen.amount === null) return { amount: null, confidence: 0, invalid: true }
+  // Only an amount written as one (unit, or >= 1000) is reported invalid: a bare "0" is chat, not an amount.
+  if (chosen.amount === null) return { amount: null, confidence: 0, invalid: chosen.strong }
   if (!chosen.strong) return { amount: chosen.amount, confidence: CONF.amountBare, invalid: false }
   return {
     amount: chosen.amount,

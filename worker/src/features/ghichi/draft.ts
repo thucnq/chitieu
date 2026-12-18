@@ -1,5 +1,5 @@
 // GHICHI: natural sentence -> preview card (draft) -> buttons -> saved transaction (docs/acceptance/ghichi.md).
-import { listCategories, loadCatalog, type Member, type Role } from '../danhmuc/catalog'
+import { listCategories, loadCatalog, type Member } from '../danhmuc/catalog'
 import { fold, parse, type Kind, type ParseContext, type ParsedItem } from '../parser/parse'
 import type { Keyboard, Telegram } from '../telegram/api'
 import type { TgCallbackQuery, TgMessage } from '../telegram/types'
@@ -230,7 +230,8 @@ export async function handleCallback(ctx: BotContext, cb: TgCallbackQuery): Prom
   }
   const m = CALLBACK.exec(data)
   const draft = m?.[1] ? await loadDraft(ctx.db, m[1]) : null
-  if (!m || !draft) {
+  // The draft id alone is not enough: the button must sit on that draft's own card.
+  if (!m || !draft || draft.message_id !== cb.message?.message_id) {
     await ctx.tg.answer(cb.id, TEXT.notFound)
     return
   }
@@ -287,7 +288,7 @@ async function updateDraft(ctx: BotContext, d: DraftRow, field: DraftField, valu
 }
 
 async function pickSpender(ctx: BotContext, d: DraftRow, role: string | undefined): Promise<void> {
-  const member = ctx.members.find((x) => x.role === (role as Role))
+  const member = ctx.members.find((x) => x.role === role)
   if (member) return updateDraft(ctx, d, 'spender_id', member.id)
   await renderCard(ctx, d, [ctx.members.map((x) => ({ text: x.name, callback_data: `d:${d.id}:who:${x.role}` }))])
 }
@@ -329,16 +330,18 @@ async function save(ctx: BotContext, d: DraftRow, callbackId: string): Promise<v
     try {
       await ctx.db.batch([
         ctx.db
-          .prepare("UPDATE draft SET status = 'da_luu', updated_at = ? WHERE id = ? AND status = 'cho'")
-          .bind(ctx.now, d.id),
+          .prepare(
+            "UPDATE draft SET status = 'da_luu', updated_at = ? WHERE id = ? AND status = 'cho' AND expires_at >= ?",
+          )
+          .bind(ctx.now, d.id, ctx.now),
         ctx.db
           .prepare(
             `INSERT INTO txn (id, short_code, kind, amount, category_id, spender_id, entered_by_id, txn_date, note,
                note_fold, draft_id, message_id, version, created_at, updated_at)
-             SELECT ?, ?, kind, amount, category_id, spender_id, ?, txn_date, note, ?, id, message_id, 1, ?, ?
+             SELECT ?, ?, kind, amount, category_id, spender_id, entered_by_id, txn_date, note, ?, id, message_id, 1, ?, ?
              FROM draft WHERE id = ? AND changes() = 1`,
           )
-          .bind(txnId, shortCode(), ctx.sender.id, foldNote(d.note), ctx.now, ctx.now, d.id),
+          .bind(txnId, shortCode(), foldNote(d.note), ctx.now, ctx.now, d.id),
         ctx.db
           .prepare(
             `INSERT INTO change_log (id, entity, entity_id, entity_code, action, actor_id, at, before_json, after_json)
@@ -354,16 +357,22 @@ async function save(ctx: BotContext, d: DraftRow, callbackId: string): Promise<v
       if (!(err instanceof Error && /UNIQUE.*short_code/.test(err.message))) throw err
     }
   }
+  if (!saved) throw new Error('short_code collisions')
   const txn = await ctx.db
-    .prepare('SELECT short_code, entered_by_id FROM txn WHERE id = ?')
+    .prepare(
+      `SELECT short_code, kind, amount, category_id, spender_id, entered_by_id, txn_date, note
+       FROM txn WHERE id = ?`,
+    )
     .bind(txnId)
-    .first<{ short_code: string; entered_by_id: string }>()
+    .first<{ short_code: string } & Omit<DraftRow, 'id' | 'status' | 'message_id' | 'expires_at'>>()
   if (!txn) return ctx.tg.answer(callbackId, TEXT.alreadySaved)
 
+  // Render from the stored row, not the draft read before the batch (a concurrent edit may have changed it).
   const names = await categoryNames(ctx.db)
-  const lines = [`✅ Đã lưu · ${txn.short_code}`, cardSummary(cardData({ ...d, entered_by_id: txn.entered_by_id }, names), nameOf(ctx))]
-  const budget = d.kind === 'chi' ? await budgetStatus(ctx.db, d.category_id, d.txn_date.slice(0, 7)) : null
-  if (budget) lines.push(budgetLine(names.get(d.category_id) ?? d.category_id, budget.spent, budget.limit))
+  const stored = { ...d, ...txn }
+  const lines = [`✅ Đã lưu · ${txn.short_code}`, cardSummary(cardData(stored, names), nameOf(ctx))]
+  const budget = txn.kind === 'chi' ? await budgetStatus(ctx.db, txn.category_id, txn.txn_date.slice(0, 7)) : null
+  if (budget) lines.push(budgetLine(names.get(txn.category_id) ?? txn.category_id, budget.spent, budget.limit))
   if (d.message_id !== null) {
     await ctx.tg.edit(d.message_id, lines.join('\n'), [
       [
@@ -399,6 +408,7 @@ async function budgetStatus(
        WHERE category_id = ? AND kind = 'chi' AND deleted_at IS NULL AND fixed_occurrence_id IS NULL
          AND txn_date >= ? AND txn_date <= ?`,
     )
+    // txn_date is 'YYYY-MM-DD' text: '-31' is an upper bound for every month under string comparison.
     .bind(categoryId, `${month}-01`, `${month}-31`)
     .first<{ total: number }>()
   return { limit: budget.amount, spent: spent?.total ?? 0 }
