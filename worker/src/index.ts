@@ -1,3 +1,5 @@
+import { speedAlert } from './features/hanmuc/limits'
+import { Telegram } from './features/telegram/api'
 import { telegramWebhook } from './features/telegram/webhook'
 import { json, problem } from './http'
 
@@ -27,5 +29,15 @@ export default {
       console.error('unhandled', err instanceof Error ? err.message : err)
       return problem(500, 'Lỗi máy chủ')
     }
+  },
+
+  /** Hourly cron ("0 * * * *"): each job checks the VN hour itself (21:00 speed alert). */
+  async scheduled(controller, env): Promise<void> {
+    if (!env.TELEGRAM_BOT_TOKEN || !env.GROUP_CHAT_ID) {
+      console.warn('scheduled: bot not configured')
+      return
+    }
+    const tg = new Telegram(env.TELEGRAM_BOT_TOKEN, env.GROUP_CHAT_ID)
+    await speedAlert({ db: env.DB, tg, now: controller.scheduledTime })
   },
 } satisfies ExportedHandler<Env>

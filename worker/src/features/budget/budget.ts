@@ -14,7 +14,7 @@ export async function budgetLimit(
   const row = await db
     .prepare(
       `SELECT amount FROM budget WHERE scope = ? AND effective_month <= ?
-       ORDER BY effective_month DESC, created_at DESC LIMIT 1`,
+       ORDER BY effective_month DESC, created_at DESC, id DESC LIMIT 1`,
     )
     .bind(scope, month)
     .first<{ amount: number | null }>()
