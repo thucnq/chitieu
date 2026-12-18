@@ -33,6 +33,9 @@ export function parseMembers(ids: string, names: string): Member[] {
   if ([...idList, ...nameList].some((x) => x === '')) {
     throw new Error('MEMBER_IDS và MEMBER_NAMES không được có giá trị rỗng')
   }
+  if (new Set(idList).size !== idList.length) {
+    throw new Error('MEMBER_IDS không được có id trùng')
+  }
   return ROLES.map((role, i) => ({ id: idList[i] ?? '', role, name: nameList[i] ?? '' }))
 }
 
@@ -89,22 +92,38 @@ export async function loadParseContext(
   now: Date,
   senderId: string,
 ): Promise<ParseContext> {
-  const [keywords, aliases, others] = await db.batch<Record<string, unknown>>([
+  return (await loadCatalog(db, members, now, senderId)).context
+}
+
+/** Parser context plus every category (inactive included, to name old rows) in one D1 round trip. */
+export async function loadCatalog(
+  db: D1Database,
+  members: Member[],
+  now: Date,
+  senderId: string,
+): Promise<{ context: ParseContext; categories: Category[] }> {
+  const [keywords, aliases, all] = await db.batch<Record<string, unknown>>([
     db.prepare(
       `SELECT k.keyword, k.category_id, c.kind FROM category_keyword k
        JOIN category c ON c.id = k.category_id WHERE c.active = 1`,
     ),
     db.prepare('SELECT alias, role FROM member_alias'),
-    db.prepare('SELECT id, kind FROM category WHERE name_fold = ? AND active = 1').bind(OTHER_FOLD),
+    db.prepare(
+      `SELECT id, kind, name, name_fold, sort_order, active FROM category
+       ORDER BY CASE kind WHEN 'chi' THEN 0 ELSE 1 END, sort_order, id`,
+    ),
   ])
-  if (!keywords || !aliases || !others) throw new Error('D1 batch trả thiếu kết quả')
+  if (!keywords || !aliases || !all) throw new Error('D1 batch trả thiếu kết quả')
+  const categories = (all.results as unknown as CategoryRow[]).map(toCategory)
   const idByRole = new Map(members.map((m) => [m.role, m.id]))
-  const fallback = new Map((others.results as { id: string; kind: Kind }[]).map((r) => [r.kind, r.id]))
+  const fallback = new Map(
+    categories.filter((c) => c.active && c.nameFold === OTHER_FOLD).map((c) => [c.kind, c.id]),
+  )
   const chi = fallback.get('chi')
   const thu = fallback.get('thu')
   if (!chi || !thu) throw new Error('Thiếu danh mục "Khác" đang dùng cho chi hoặc thu')
 
-  return {
+  const context: ParseContext = {
     now: now.getTime(),
     senderId,
     keywords: (keywords.results as { keyword: string; category_id: string; kind: Kind }[]).map((r) => ({
@@ -118,4 +137,5 @@ export async function loadParseContext(
     }),
     fallbackCategoryId: { chi, thu },
   }
+  return { context, categories }
 }

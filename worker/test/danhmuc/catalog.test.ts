@@ -114,6 +114,7 @@ describe('danhmuc', () => {
     expect(() => parseMembers('1001,1002,1003', 'A,B,C')).toThrow()
     expect(() => parseMembers('1001,', 'A,B')).toThrow()
     expect(() => parseMembers('1001,1002', 'A')).toThrow()
+    expect(() => parseMembers('123,123', 'A,B')).toThrow()
   })
 
   it('AC-DANHMUC-04: danh mục mới thêm bằng SQL xuất hiện ở danh sách, /hanmuc và parser mà không sửa mã', async () => {

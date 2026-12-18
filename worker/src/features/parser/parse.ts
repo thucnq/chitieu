@@ -29,6 +29,8 @@ export interface Confidence {
 
 export interface ParsedItem {
   amount: number | null
+  /** An amount with a unit (or >= 1000) was found but is out of range (0, above 1.000.000.000 ₫): amount is null. */
+  amountInvalid: boolean
   kind: Kind
   spenderId: string
   /** YYYY-MM-DD in Vietnam time. */
@@ -276,6 +278,7 @@ interface AmountCandidate {
 interface AmountResult {
   amount: number | null
   confidence: number
+  invalid: boolean
 }
 
 function readCandidate(tokens: Token[], i: number, taken: Set<Token>): AmountCandidate | null {
@@ -343,11 +346,16 @@ function extractAmount(tokens: Token[]): AmountResult {
   }
   const strong = candidates.filter((c) => c.strong)
   const chosen = strong.length > 0 ? strong[strong.length - 1] : candidates[0]
-  if (!chosen) return { amount: null, confidence: 0 }
+  if (!chosen) return { amount: null, confidence: 0, invalid: false }
   for (const t of chosen.tokens) t.used = true
-  if (chosen.amount === null) return { amount: null, confidence: 0 }
-  if (!chosen.strong) return { amount: chosen.amount, confidence: CONF.amountBare }
-  return { amount: chosen.amount, confidence: strong.length > 1 ? CONF.amountAmbiguous : CONF.amountSure }
+  // Only an amount written as one (unit, or >= 1000) is reported invalid: a bare "0" is chat, not an amount.
+  if (chosen.amount === null) return { amount: null, confidence: 0, invalid: chosen.strong }
+  if (!chosen.strong) return { amount: chosen.amount, confidence: CONF.amountBare, invalid: false }
+  return {
+    amount: chosen.amount,
+    confidence: strong.length > 1 ? CONF.amountAmbiguous : CONF.amountSure,
+    invalid: false,
+  }
 }
 
 // ---------- spender, kind, category ----------
@@ -418,6 +426,7 @@ function parseItem(segment: string, ctx: ParseContext, today: VnDay): ParsedItem
 
   return {
     amount: amount.amount,
+    amountInvalid: amount.invalid,
     kind: resolvedKind,
     spenderId: aliasSpender ?? ctx.senderId,
     date: isoDate(dateMs ?? today.dayMs),
