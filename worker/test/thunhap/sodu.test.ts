@@ -179,7 +179,7 @@ describe('thunhap', () => {
 
     const cols = await rows<{ table_name: string; name: string }>(
       `SELECT m.name AS table_name, p.name AS name FROM sqlite_master m, pragma_table_info(m.name) p
-       WHERE m.type = 'table' AND (p.name LIKE '%balance%' OR p.name LIKE '%so_du%')`,
+       WHERE m.type = 'table' AND m.name NOT GLOB '_cf_*' AND m.name NOT GLOB 'sqlite_*' AND (p.name LIKE '%balance%' OR p.name LIKE '%so_du%')`,
     )
     expect(cols.map((c) => `${c.table_name}.${c.name}`).sort()).toEqual([])
   })
