@@ -10,6 +10,7 @@ let seq = 0
 export function uuidv7(now: number = Date.now()): string {
   const bytes = new Uint8Array(16)
   crypto.getRandomValues(bytes)
+  // Past 4096 ids in one ms the counter restarts and ordering within that ms is lost (never reached here).
   if (now === lastMs && seq < 0xfff) seq++
   else seq = (bytes[6] ?? 0) & 0x07 // random start leaves room to count up
   lastMs = now

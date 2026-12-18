@@ -30,3 +30,4 @@
 | 24 | Giao dịch chi cố định lấy ngày nào: ngày đến hạn hay ngày bấm "Đã trả"? | Báo cáo theo ngày/tháng | Ngày đến hạn | Không |
 | 25 | Khoản cố định tạo sau ngày đến hạn của tháng này có gửi bù không? | Cron 07:00 | Không gửi bù, bắt đầu từ tháng sau | Không |
 | 26 | Hai người có cùng bấm được nút trên thẻ của nhau không (vd Chồng bấm ✅ thẻ do Vợ nhắn)? | Nguyên tắc "ngang quyền" | Có, ai bấm cũng được; người bấm ghi vào lịch sử | Không |
+| 27 | Sửa ngày hoặc reply ngày "dd/mm" lớn hơn hôm nay (vd gõ "28/12" lúc 03/01): hiểu là năm trước như parser (OQ-20) hay từ chối vì tương lai như AC-GHICHI/AC-SUAXOA-05? | Đầu tháng 1 không sửa được ngày cuối tháng 12 nếu không gõ năm | Từ chối, người dùng gõ đủ dd/mm/yyyy | Không |

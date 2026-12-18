@@ -105,7 +105,7 @@ export async function handleCommand(ctx: BotContext, msg: TgMessage): Promise<bo
 
 const CODE_IN_BOT_TEXT = /(?:· |Sửa )([A-Z2-9]{4})(?![A-Za-z0-9])/
 
-/** A reply "sửa ..." to a bot message that names a transaction. Returns false when it is not one. */
+/** A reply "sửa ..." to a bot message. Returns false when it is not one; never falls through to the parser. */
 export async function handleEditReply(ctx: BotContext, msg: TgMessage): Promise<boolean> {
   const reply = msg.reply_to_message
   const words = (msg.text ?? '').trim().split(/\s+/)
@@ -113,7 +113,14 @@ export async function handleEditReply(ctx: BotContext, msg: TgMessage): Promise<
   const code = CODE_IN_BOT_TEXT.exec(reply.text ?? '')?.[1]
   const txn =
     (await txnByMessage(ctx.db, reply.message_id)) ?? (code ? await txnByCode(ctx.db, code) : null)
-  if (!txn) return false
+  if (!txn) {
+    await ctx.tg.send(
+      code
+        ? `Không tìm thấy giao dịch ${code}`
+        : 'Không tìm thấy giao dịch để sửa. Cú pháp: /sua <mã> 70k',
+    )
+    return true
+  }
   await edit(ctx, txn, words.slice(1).join(' '))
   return true
 }
@@ -187,7 +194,8 @@ async function readChange(ctx: BotContext, txn: TxnRow, content: string): Promis
     fallbackCategoryId: { chi: '', thu: '' },
   })
   // A minus sign would be dropped by the parser ("-50000" reads as 50000): reject it instead.
-  if (/(^|\s)-\s*\d/.test(content)) return 'Số tiền phải từ 1 ₫ đến 1.000.000.000 ₫. Cú pháp: sửa 70k'
+  if (/(^|\s)-\s*\d/.test(content))
+    return 'Số tiền phải từ 1 ₫ đến 1.000.000.000 ₫. Cú pháp: sửa 70k'
   if (item?.amountInvalid) return 'Số tiền phải từ 1 ₫ đến 1.000.000.000 ₫. Cú pháp: sửa 70k'
   if (!item || item.amount === null) return `Không hiểu nội dung sửa. ${SYNTAX}`
   return {
@@ -245,17 +253,14 @@ async function applyChange(ctx: BotContext, txn: TxnRow, change: Change): Promis
   if (updated?.meta.changes !== 1) return conflict(ctx, txn)
 
   await sendWithMention(ctx, `Đã sửa ${txn.short_code}: ${change.describe}`, txn)
-  if (txn.kind === 'chi' && txn.fixed_occurrence_id === null && change.field !== 'spender_id') {
-    const after = { ...txn, [change.field]: change.value } as TxnRow
-    const names = new Map(
-      (await listCategories(ctx.db, { includeInactive: true })).map((c) => [c.id, c.name]),
-    )
-    await checkThresholds(
-      ctx,
-      { id: after.category_id, name: names.get(after.category_id) ?? after.category_id },
-      after.txn_date,
-    )
-  }
+  if (txn.kind === 'chi' && txn.fixed_occurrence_id === null && change.field !== 'spender_id')
+    await alertCategory(ctx, { ...txn, [change.field]: change.value } as TxnRow)
+}
+
+/** Budget marks (80% / 100%) for the category and month of a flexible expense that just grew. */
+async function alertCategory(ctx: BotContext, txn: TxnRow): Promise<void> {
+  const name = await categoryName(ctx.db, txn.category_id)
+  await checkThresholds(ctx, { id: txn.category_id, name }, txn.txn_date)
 }
 
 async function conflict(ctx: BotContext, txn: TxnRow): Promise<void> {
@@ -266,9 +271,9 @@ async function conflict(ctx: BotContext, txn: TxnRow): Promise<void> {
   }
   const last = await ctx.db
     .prepare(
-      "SELECT actor_id FROM change_log WHERE entity = 'transaction' AND entity_id = ? ORDER BY id DESC LIMIT 1",
+      "SELECT actor_id FROM change_log WHERE entity = 'transaction' AND entity_id = ? AND actor_id <> ? ORDER BY id DESC LIMIT 1",
     )
-    .bind(txn.id)
+    .bind(txn.id, ctx.sender.id)
     .first<{ actor_id: string }>()
   const who = last ? memberName(ctx, last.actor_id) : 'người khác'
   await ctx.tg.send(`${txn.short_code} vừa được ${who} sửa, xem lại rồi thử lại`)
@@ -321,12 +326,14 @@ async function softDelete(
 ): Promise<void> {
   const [updated] = await ctx.db.batch([
     ctx.db
-      .prepare('UPDATE txn SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL')
+      .prepare(
+        'UPDATE txn SET deleted_at = ?, version = version + 1, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+      )
       .bind(ctx.now, ctx.now, txn.id),
     ctx.db
       .prepare(
         `INSERT INTO change_log (id, entity, entity_id, entity_code, action, actor_id, at, before_json, after_json)
-         SELECT ?, 'transaction', id, short_code, 'xoa', ?, ?, json_object('deleted_at', NULL, 'version', version),
+         SELECT ?, 'transaction', id, short_code, 'xoa', ?, ?, json_object('deleted_at', NULL, 'version', version - 1),
            json_object('deleted_at', deleted_at, 'version', version)
          FROM txn WHERE id = ? AND changes() = 1`,
       )
@@ -366,9 +373,10 @@ async function undo(ctx: BotContext, txn: TxnRow): Promise<void> {
       )
       .bind(uuidv7(ctx.now), ctx.sender.id, ctx.now, txn.deleted_at, txn.version, txn.id),
   ])
-  await ctx.tg.send(
-    updated?.meta.changes === 1
-      ? `Đã khôi phục ${txn.short_code}`
-      : `${txn.short_code} chưa bị xoá`,
-  )
+  if (updated?.meta.changes !== 1) {
+    await ctx.tg.send(`${txn.short_code} chưa bị xoá`)
+    return
+  }
+  await ctx.tg.send(`Đã khôi phục ${txn.short_code}`)
+  if (txn.kind === 'chi' && txn.fixed_occurrence_id === null) await alertCategory(ctx, txn)
 }
