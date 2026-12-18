@@ -1,0 +1,68 @@
+{
+ "red": {
+  "ts": "2026-12-18T11:30:04+00:00",
+  "commit": "5ef2621",
+  "results": {
+   "AC-SUAXOA-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-08": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-09": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-10": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-11": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-12": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-13": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-14": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-15": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ }
+}
