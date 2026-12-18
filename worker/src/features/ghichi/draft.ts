@@ -3,6 +3,8 @@ import { listCategories, loadCatalog, type Member } from '../danhmuc/catalog'
 import { fold, parse, type Kind, type ParseContext, type ParsedItem } from '../parser/parse'
 import type { Keyboard, Telegram } from '../telegram/api'
 import type { TgCallbackQuery, TgMessage } from '../telegram/types'
+import { checkThresholds, budgetLimit, flexibleSpent } from '../budget/budget'
+import { handleCommand, handleEditReply, handleTxnCallback } from '../suaxoa/edit'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
 
@@ -99,10 +101,22 @@ function cardData(d: DraftRow, names: Map<string, string>): CardData {
 
 function cardButtons(draftId: string): Keyboard {
   const b = (text: string, action: string) => ({ text, callback_data: `d:${draftId}:${action}` })
-  return [[b('✅ Lưu', 'save'), b('👤 Người', 'who'), b('🏷 Danh mục', 'cat'), b('📅 Ngày', 'date'), b('❌ Huỷ', 'cancel')]]
+  return [
+    [
+      b('✅ Lưu', 'save'),
+      b('👤 Người', 'who'),
+      b('🏷 Danh mục', 'cat'),
+      b('📅 Ngày', 'date'),
+      b('❌ Huỷ', 'cancel'),
+    ],
+  ]
 }
 
-async function renderCard(ctx: BotContext, d: DraftRow, keyboard: Keyboard = cardButtons(d.id)): Promise<void> {
+async function renderCard(
+  ctx: BotContext,
+  d: DraftRow,
+  keyboard: Keyboard = cardButtons(d.id),
+): Promise<void> {
   if (d.message_id === null) return
   const text = cardSummary(cardData(d, await categoryNames(ctx.db)), nameOf(ctx))
   await ctx.tg.edit(d.message_id, text, keyboard)
@@ -114,16 +128,25 @@ function addressedToBot(msg: TgMessage): boolean {
   if (msg.reply_to_message?.from?.is_bot) return true
   const text = msg.text ?? ''
   return (msg.entities ?? []).some(
-    (e) => e.type === 'mention' && text.slice(e.offset, e.offset + e.length).toLowerCase().endsWith('bot'),
+    (e) =>
+      e.type === 'mention' &&
+      text
+        .slice(e.offset, e.offset + e.length)
+        .toLowerCase()
+        .endsWith('bot'),
   )
 }
 
 export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<void> {
   const text = msg.text ?? ''
-  if (text.trimStart().startsWith('/')) return // commands: other features
+  if (text.trimStart().startsWith('/')) {
+    await handleCommand(ctx, msg) // other commands: later features
+    return
+  }
 
   const replyTo = msg.reply_to_message?.message_id
   if (replyTo !== undefined && (await replyToCard(ctx, msg, replyTo))) return
+  if (await handleEditReply(ctx, msg)) return
 
   const catalog = await loadCatalog(ctx.db, ctx.members, new Date(ctx.now), ctx.sender.id)
   const names = new Map(catalog.categories.map((c) => [c.id, c.name]))
@@ -190,7 +213,11 @@ async function createDraft(
 }
 
 /** A reply "14/12" to a pending card changes its date. Returns false when the reply is not for a card. */
-async function replyToCard(ctx: BotContext, msg: TgMessage, cardMessageId: number): Promise<boolean> {
+async function replyToCard(
+  ctx: BotContext,
+  msg: TgMessage,
+  cardMessageId: number,
+): Promise<boolean> {
   const m = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s*$/.exec(msg.text ?? '')
   if (!m) return false
   const d = await ctx.db
@@ -224,8 +251,9 @@ const CALLBACK = /^d:([0-9a-f-]{36}):(save|cancel|who|cat|date)(?::([a-z0-9_]{1,
 
 export async function handleCallback(ctx: BotContext, cb: TgCallbackQuery): Promise<void> {
   const data = cb.data ?? ''
-  if (data.startsWith('t:') || data.startsWith('f:')) {
-    await ctx.tg.answer(cb.id) // saved-card and fixed-cost buttons: SUAXOA / CODINH
+  if (data.startsWith('t:')) return handleTxnCallback(ctx, cb)
+  if (data.startsWith('f:')) {
+    await ctx.tg.answer(cb.id) // fixed-cost buttons: CODINH
     return
   }
   const m = CALLBACK.exec(data)
@@ -276,7 +304,12 @@ async function expire(ctx: BotContext, d: DraftRow): Promise<void> {
 
 type DraftField = 'spender_id' | 'category_id' | 'txn_date'
 
-async function updateDraft(ctx: BotContext, d: DraftRow, field: DraftField, value: string): Promise<void> {
+async function updateDraft(
+  ctx: BotContext,
+  d: DraftRow,
+  field: DraftField,
+  value: string,
+): Promise<void> {
   // Field names come from the DraftField union, never from input.
   const sql = {
     spender_id: "UPDATE draft SET spender_id = ?, updated_at = ? WHERE id = ? AND status = 'cho'",
@@ -290,10 +323,16 @@ async function updateDraft(ctx: BotContext, d: DraftRow, field: DraftField, valu
 async function pickSpender(ctx: BotContext, d: DraftRow, role: string | undefined): Promise<void> {
   const member = ctx.members.find((x) => x.role === role)
   if (member) return updateDraft(ctx, d, 'spender_id', member.id)
-  await renderCard(ctx, d, [ctx.members.map((x) => ({ text: x.name, callback_data: `d:${d.id}:who:${x.role}` }))])
+  await renderCard(ctx, d, [
+    ctx.members.map((x) => ({ text: x.name, callback_data: `d:${d.id}:who:${x.role}` })),
+  ])
 }
 
-async function pickCategory(ctx: BotContext, d: DraftRow, categoryId: string | undefined): Promise<void> {
+async function pickCategory(
+  ctx: BotContext,
+  d: DraftRow,
+  categoryId: string | undefined,
+): Promise<void> {
   const active = await listCategories(ctx.db, { kind: d.kind })
   const chosen = active.find((c) => c.id === categoryId)
   if (chosen) return updateDraft(ctx, d, 'category_id', chosen.id)
@@ -365,14 +404,27 @@ async function save(ctx: BotContext, d: DraftRow, callbackId: string): Promise<v
     )
     .bind(txnId)
     .first<{ short_code: string } & Omit<DraftRow, 'id' | 'status' | 'message_id' | 'expires_at'>>()
-  if (!txn) return ctx.tg.answer(callbackId, TEXT.alreadySaved)
+  if (!txn) {
+    // Nothing inserted: another press saved it, or the claim lost the race against the 10-minute expiry.
+    const status = await ctx.db
+      .prepare('SELECT status FROM draft WHERE id = ?')
+      .bind(d.id)
+      .first<{ status: string }>()
+    return ctx.tg.answer(callbackId, status?.status === 'da_luu' ? TEXT.alreadySaved : TEXT.expired)
+  }
 
   // Render from the stored row, not the draft read before the batch (a concurrent edit may have changed it).
   const names = await categoryNames(ctx.db)
   const stored = { ...d, ...txn }
   const lines = [`✅ Đã lưu · ${txn.short_code}`, cardSummary(cardData(stored, names), nameOf(ctx))]
-  const budget = txn.kind === 'chi' ? await budgetStatus(ctx.db, txn.category_id, txn.txn_date.slice(0, 7)) : null
-  if (budget) lines.push(budgetLine(names.get(txn.category_id) ?? txn.category_id, budget.spent, budget.limit))
+  const budget =
+    txn.kind === 'chi'
+      ? await budgetStatus(ctx.db, txn.category_id, txn.txn_date.slice(0, 7))
+      : null
+  if (budget)
+    lines.push(
+      budgetLine(names.get(txn.category_id) ?? txn.category_id, budget.spent, budget.limit),
+    )
   if (d.message_id !== null) {
     await ctx.tg.edit(d.message_id, lines.join('\n'), [
       [
@@ -382,35 +434,24 @@ async function save(ctx: BotContext, d: DraftRow, callbackId: string): Promise<v
     ])
   }
   await ctx.tg.answer(callbackId, TEXT.saved)
+  if (txn.kind === 'chi') {
+    await checkThresholds(
+      ctx,
+      { id: txn.category_id, name: names.get(txn.category_id) ?? txn.category_id },
+      txn.txn_date,
+    )
+  }
 }
 
 function foldNote(note: string | null): string | null {
   return note === null ? null : fold(note)
 }
 
-/** Budget of the category for the month (newest version with effective_month <= month) and flexible spend. */
 async function budgetStatus(
   db: D1Database,
   categoryId: string,
   month: string,
 ): Promise<{ limit: number; spent: number } | null> {
-  const budget = await db
-    .prepare(
-      `SELECT amount FROM budget WHERE scope = ? AND effective_month <= ?
-       ORDER BY effective_month DESC, created_at DESC LIMIT 1`,
-    )
-    .bind(categoryId, month)
-    .first<{ amount: number | null }>()
-  if (!budget?.amount) return null
-  const spent = await db
-    .prepare(
-      `SELECT COALESCE(SUM(amount), 0) AS total FROM txn
-       WHERE category_id = ? AND kind = 'chi' AND deleted_at IS NULL AND fixed_occurrence_id IS NULL
-         AND txn_date >= ? AND txn_date <= ?`,
-    )
-    // txn_date is 'YYYY-MM-DD' text: '-31' is an upper bound for every month under string comparison.
-    .bind(categoryId, `${month}-01`, `${month}-31`)
-    .first<{ total: number }>()
-  return { limit: budget.amount, spent: spent?.total ?? 0 }
+  const limit = await budgetLimit(db, categoryId, month)
+  return limit === null ? null : { limit, spent: await flexibleSpent(db, categoryId, month) }
 }
-
