@@ -120,6 +120,20 @@ describe('ghichi card', () => {
     // bí danh có dấu qua webhook
     const accent = await makeCard('chồng đổ xăng 200k', VO)
     expect(accent.text).toContain('Người chi: Chồng')
+
+    // người khác bấm Lưu: người nhập vẫn là người viết tin, actor là người bấm
+    const other = await makeCard('ck đổ xăng 200k', VO)
+    const { calls } = await pressCb(other.messageId, `d:${other.draftId}:save`, CHONG)
+    const saved = (await allTxn()).find((t) => t.draft_id === other.draftId)!
+    expect(saved.entered_by_id).toBe('1002')
+    expect(saved.spender_id).toBe('1001')
+    expect(lastOf(calls, 'editMessageText')!.params.text).toContain('Người nhập: Vợ')
+    const log = await rows<{ actor_id: string }>(
+      'SELECT actor_id FROM change_log WHERE entity_id = ?',
+      saved.id,
+    )
+    expect(log).toHaveLength(1)
+    expect(log[0]!.actor_id).toBe('1001')
   })
 
   it('AC-GHICHI-04: một tin nhiều khoản thì 3 thẻ riêng, bấm Lưu 1 thẻ chỉ lưu thẻ đó', async () => {

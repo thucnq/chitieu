@@ -192,5 +192,16 @@ describe('ghichi buttons', () => {
     expect(await count('change_log')).toBe(0)
     expect(await rows('SELECT * FROM draft ORDER BY id')).toEqual(draftsBefore)
     expect(await allTxn()).toHaveLength(0)
+
+    // draft thật nhưng message_id của nút không khớp thẻ
+    const wrong = await pressCb(real.messageId + 777, `d:${real.draftId}:save`)
+    expect(wrong.res.status).toBe(200)
+    expect(ofMethod(wrong.calls, 'answerCallbackQuery').map((c) => c.params.text)).toContain(
+      'Không tìm thấy thẻ',
+    )
+    expect(ofMethod(wrong.calls, 'editMessageText')).toHaveLength(0)
+    expect((await draftById(real.draftId))!.status).toBe('cho')
+    expect(await count('txn')).toBe(0)
+    expect(await rows('SELECT * FROM draft ORDER BY id')).toEqual(draftsBefore)
   })
 })

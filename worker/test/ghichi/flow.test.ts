@@ -25,6 +25,11 @@ describe('ghichi input handling', () => {
     expect(res.status).toBe(200)
     expect(calls).toHaveLength(0)
     expect(await count('draft')).toBe(0)
+
+    const zero = await sendText('con được 0 điểm')
+    expect(zero.res.status).toBe(200)
+    expect(zero.calls).toHaveLength(0)
+    expect(await count('draft')).toBe(0)
   })
 
   it('AC-GHICHI-15: số tiền 0 hoặc quá 1 tỷ thì báo lỗi, không tạo draft', async () => {
