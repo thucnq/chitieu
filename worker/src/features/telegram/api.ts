@@ -32,12 +32,18 @@ export class Telegram {
   }
 
   /** Returns the new message id, or null when Telegram refused. */
-  async send(text: string, keyboard?: Keyboard, replyTo?: number): Promise<number | null> {
+  async send(
+    text: string,
+    keyboard?: Keyboard,
+    replyTo?: number,
+    parseMode?: 'HTML',
+  ): Promise<number | null> {
     const result = await this.call<{ message_id: number }>('sendMessage', {
       chat_id: this.chat,
       text,
       ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
       ...(replyTo ? { reply_to_message_id: replyTo } : {}),
+      ...(parseMode ? { parse_mode: parseMode } : {}),
     })
     return result?.message_id ?? null
   }
@@ -52,6 +58,9 @@ export class Telegram {
   }
 
   async answer(callbackQueryId: string, text?: string): Promise<void> {
-    await this.call('answerCallbackQuery', { callback_query_id: callbackQueryId, ...(text ? { text } : {}) })
+    await this.call('answerCallbackQuery', {
+      callback_query_id: callbackQueryId,
+      ...(text ? { text } : {}),
+    })
   }
 }

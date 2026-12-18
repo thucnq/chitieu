@@ -17,7 +17,7 @@ export interface TgMessage {
   from?: TgUser
   text?: string
   entities?: TgEntity[]
-  reply_to_message?: { message_id: number; from?: TgUser }
+  reply_to_message?: { message_id: number; from?: TgUser; text?: string }
 }
 
 export interface TgCallbackQuery {

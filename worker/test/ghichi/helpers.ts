@@ -29,6 +29,7 @@ export interface Params {
   callback_query_id?: string
   reply_to_message_id?: number
   reply_markup?: { inline_keyboard?: Button[][] }
+  parse_mode?: string
 }
 export interface TgCall {
   method: string
@@ -125,7 +126,7 @@ export async function post(update: object): Promise<Response> {
 export interface SendOpts {
   from?: number
   /** reply to a message of the bot (is_bot true) or of a human */
-  replyTo?: { messageId: number; isBot?: boolean }
+  replyTo?: { messageId: number; isBot?: boolean; text?: string }
   entities?: { type: string; offset: number; length: number }[]
 }
 
@@ -153,7 +154,7 @@ export async function sendText(
         is_bot: opts.replyTo.isBot ?? false,
         first_name: 'B',
       },
-      text: 'x',
+      text: opts.replyTo.text ?? 'x',
     }
   }
   const res = await post({ update_id: nextUpdate++, message })

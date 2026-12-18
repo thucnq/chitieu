@@ -1,0 +1,138 @@
+{
+ "red": {
+  "ts": "2026-12-18T11:30:04+00:00",
+  "commit": "5ef2621",
+  "results": {
+   "AC-SUAXOA-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-08": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-09": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-10": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-11": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-12": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-13": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-14": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SUAXOA-15": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-18T15:33:19+00:00",
+  "commit": "94deb1b",
+  "results": {
+   "AC-SUAXOA-01": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-01: Chồng reply \"sửa 70k\" vào tin đã lưu thì sửa số tiền, version 2, có change_log"
+   },
+   "AC-SUAXOA-02": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-02: sửa người, danh mục, ngày, mỗi lần version +1 và 1 dòng change_log đúng trường"
+   },
+   "AC-SUAXOA-03": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-03: /sua k7qx 70k như reply; nút ✏️ gửi hướng dẫn và reply vào hướng dẫn sửa được"
+   },
+   "AC-SUAXOA-04": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-04: mã không tồn tại thì báo không tìm thấy, D1 không đổi"
+   },
+   "AC-SUAXOA-05": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-05: nội dung sửa không hợp lệ báo lỗi cụ thể kèm cú pháp, D1 không đổi"
+   },
+   "AC-SUAXOA-06": {
+    "status": "PASS",
+    "test": "misc.test.ts#suaxoa concurrency, codes, budget > AC-SUAXOA-06: hai lệnh sửa đồng thời, đúng 1 thắng, người thua nhận thông báo kèm tên người thắng"
+   },
+   "AC-SUAXOA-07": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-07: Vợ sửa giao dịch của Chồng thì mention Chồng; Chồng tự sửa thì không mention"
+   },
+   "AC-SUAXOA-08": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-08: bấm Xoá thì hỏi lại với nút Xoá/Không, chưa xoá; bấm Không không đổi gì"
+   },
+   "AC-SUAXOA-09": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-09: bấm Xoá là xoá mềm, 1 dòng change_log, bấm 2 lần không thêm, có mention theo AC-07"
+   },
+   "AC-SUAXOA-10": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-10: hoàn tác lúc 15/01/2027 09:59 VN khôi phục giao dịch bị xoá 16/12/2026 10:00 VN"
+   },
+   "AC-SUAXOA-11": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-11: hoàn tác bị từ chối khi quá 30 ngày hoặc chưa bị xoá, D1 không đổi"
+   },
+   "AC-SUAXOA-12": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-12: sửa giao dịch đã xoá mềm bị từ chối, D1 không đổi"
+   },
+   "AC-SUAXOA-13": {
+    "status": "PASS",
+    "test": "misc.test.ts#suaxoa concurrency, codes, budget > AC-SUAXOA-13: mã ngắn 4 ký tự đúng bảng, UNIQUE trong D1, sinh trùng thì sinh lại"
+   },
+   "AC-SUAXOA-14": {
+    "status": "PASS",
+    "test": "delete.test.ts#suaxoa delete and undo > AC-SUAXOA-14: người lạ không sửa/xoá/hoàn tác được, không gọi Telegram, D1 không đổi"
+   },
+   "AC-SUAXOA-15": {
+    "status": "PASS",
+    "test": "misc.test.ts#suaxoa concurrency, codes, budget > AC-SUAXOA-15: sửa tăng số tiền làm vượt 80% hạn mức thì gửi cảnh báo mốc 80%"
+   },
+   "AC-SUAXOA-VALIDATION": {
+    "status": "PASS",
+    "test": "edit.test.ts#suaxoa edit > AC-SUAXOA-VALIDATION: số tiền âm, quá lớn, thẻ script, mã lạ không làm đổi D1"
+   }
+  }
+ }
+}
