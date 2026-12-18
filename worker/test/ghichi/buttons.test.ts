@@ -14,6 +14,7 @@ import {
   rows,
   sendText,
   setNow,
+  tg,
   useHarness,
 } from './helpers'
 
@@ -66,6 +67,7 @@ describe('ghichi buttons', () => {
     )
 
     const conc = await makeCard('thịt 120k')
+    const start = tg.calls.length
     const [a, b] = await Promise.all([
       pressCb(conc.messageId, `d:${conc.draftId}:save`, CHONG),
       pressCb(conc.messageId, `d:${conc.draftId}:save`, VO),
@@ -79,7 +81,8 @@ describe('ghichi buttons', () => {
     expect(forDraft[0]!.n).toBe(1)
     expect(await count('txn')).toBe(2)
     expect(await count('change_log')).toBe(2)
-    const answers = [...a.calls, ...b.calls]
+    const answers = tg.calls
+      .slice(start)
       .filter((c) => c.method === 'answerCallbackQuery')
       .map((c) => c.params.text)
     expect(answers.filter((t) => t === 'Đã lưu rồi')).toHaveLength(1)
