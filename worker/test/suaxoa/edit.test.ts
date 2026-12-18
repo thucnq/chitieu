@@ -3,6 +3,7 @@ import {
   CHONG,
   VO,
   buttonsOf,
+  count,
   json,
   lastOf,
   logs,
@@ -11,6 +12,7 @@ import {
   replyTo7001,
   seedTxn,
   sendText,
+  setNow,
   snapshot,
   txnById,
   useSuaxoaHarness,
@@ -107,6 +109,34 @@ describe('suaxoa edit', () => {
     expect(res.status).toBe(200)
     expect(texts(calls)).toContain('Không tìm thấy giao dịch ZZZZ')
     expect(await snapshot()).toBe(before)
+  })
+
+  it('AC-SUAXOA-04: reply "sửa 70k" vào tin bot không ứng với giao dịch nào thì báo không tìm thấy, không tạo draft/txn', async () => {
+    await seedTxn()
+    const draftsBefore = await count('draft')
+    const txnsBefore = await count('txn')
+    const { res, calls } = await sendText('sửa 70k', {
+      from: CHONG,
+      replyTo: {
+        messageId: 7999,
+        isBot: true,
+        text: '⚠️ Đi chợ đã dùng 80% hạn mức tháng (2,4tr / 3tr)',
+      },
+    })
+    expect(res.status).toBe(200)
+    expect(texts(calls)).toContain('Không tìm thấy giao dịch')
+    expect(await count('draft')).toBe(draftsBefore)
+    expect(await count('txn')).toBe(txnsBefore)
+    expect((await txnById())?.amount).toBe(30000)
+  })
+
+  it('AC-SUAXOA-02: sửa ngày dd/mm qua ranh giới năm lấy năm trước, không coi là tương lai', async () => {
+    await seedTxn({ date: '2026-12-30' })
+    setNow('2027-01-03T03:00:00Z')
+    const { calls } = await sendText('sửa ngày 28/12', { from: CHONG, replyTo: replyTo7001() })
+    expect(texts(calls)).not.toContain('Không ghi được ngày trong tương lai')
+    expect((await txnById())?.txn_date).toBe('2026-12-28')
+    expect((await txnById())?.version).toBe(2)
   })
 
   it('AC-SUAXOA-05: nội dung sửa không hợp lệ báo lỗi cụ thể kèm cú pháp, D1 không đổi', async () => {

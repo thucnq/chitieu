@@ -90,6 +90,41 @@ describe('suaxoa delete and undo', () => {
     expect(l[0]).toMatchObject({ action: 'hoan_tac', entity_code: 'K7QX', actor_id: '1001' })
   })
 
+  it('AC-SUAXOA-10: hoàn tác giao dịch chi đẩy danh mục lên 80% thì gửi cảnh báo mốc 80% như AC-HANMUC-07', async () => {
+    await seedTxn({ amount: 100000, deletedAt: NOW_MS })
+    await seedTxn({ id: 'txn-oth1', code: 'O7H1', amount: 2300000, messageId: 7002 })
+    await db
+      .prepare(
+        "INSERT INTO budget (id, scope, category_id, amount, effective_month, created_by_id, created_at) VALUES ('b-1', 'chi_di_cho', 'chi_di_cho', 3000000, '2026-12', '1001', 0)",
+      )
+      .run()
+    const { calls } = await sendText('/hoantac K7QX', { from: CHONG })
+    const sent = texts(calls)
+    expect(sent).toContain('Đã khôi phục K7QX')
+    expect(sent).toContain('⚠️ Đi chợ đã dùng 80% hạn mức tháng (2,4tr / 3tr)')
+    const a = (
+      await db.prepare('SELECT kind, scope, period FROM alert_sent').all<{
+        kind: string
+        scope: string
+        period: string
+      }>()
+    ).results
+    expect(a).toEqual([{ kind: 'moc80', scope: 'chi_di_cho', period: '2026-12' }])
+  })
+
+  it('AC-SUAXOA-09: xác nhận xoá tăng version và ghi version trong change_log', async () => {
+    await seedTxn()
+    const oldVersion = (await txnById())?.version ?? 0
+    await pressCb(9001, 't:txn-k7qx:delok', CHONG)
+    expect((await txnById())?.version).toBe(oldVersion + 1)
+    const l = (await logs()).filter((r) => r.action === 'xoa')
+    expect(l).toHaveLength(1)
+    const before = JSON.parse(l[0]?.before_json ?? 'null') as { version: number }
+    const after = JSON.parse(l[0]?.after_json ?? 'null') as { version: number }
+    expect(before.version).toBe(oldVersion)
+    expect(after.version).toBe(oldVersion + 1)
+  })
+
   it('AC-SUAXOA-11: hoàn tác bị từ chối khi quá 30 ngày hoặc chưa bị xoá, D1 không đổi', async () => {
     await seedTxn({ deletedAt: NOW_MS })
     setNow('2027-01-15T03:01:00Z')
