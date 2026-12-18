@@ -5,6 +5,7 @@ import type { Keyboard, Telegram } from '../telegram/api'
 import type { TgCallbackQuery, TgMessage } from '../telegram/types'
 import { checkThresholds, budgetLimit, flexibleSpent } from '../budget/budget'
 import { handleCommand, handleEditReply, handleTxnCallback } from '../suaxoa/edit'
+import { handleBalanceCommand } from '../thunhap/balance'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
 
@@ -140,7 +141,7 @@ function addressedToBot(msg: TgMessage): boolean {
 export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<void> {
   const text = msg.text ?? ''
   if (text.trimStart().startsWith('/')) {
-    await handleCommand(ctx, msg) // other commands: later features
+    if (!(await handleCommand(ctx, msg))) await handleBalanceCommand(ctx, msg) // others: later features
     return
   }
 

@@ -1,0 +1,86 @@
+{
+ "red": {
+  "ts": "2026-12-18T17:09:46+00:00",
+  "commit": "6066513",
+  "results": {
+   "AC-THUNHAP-01": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-01: thu nhập ghi người nhận, danh mục đúng, cùng một quỹ không có trường ví"
+   },
+   "AC-THUNHAP-02": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-02: /sodu trả số dư quỹ và tổng thu chi tháng hiện tại, gồm cả chi cố định"
+   },
+   "AC-THUNHAP-03": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-03: /sodu dauky đặt số dư đầu kỳ, ghi change_log tao rồi sua, bot xác nhận kèm số dư"
+   },
+   "AC-THUNHAP-04": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-04: chưa đặt đầu kỳ thì tính đầu kỳ 0 trên mọi giao dịch kèm dòng nhắc; chưa có giao dịch thì 0 ₫"
+   },
+   "AC-THUNHAP-05": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-05: số dư đầu kỳ không hợp lệ bị từ chối kèm cú pháp, D1 không đổi; số âm được chấp nhận"
+   },
+   "AC-THUNHAP-06": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-06: số dư phản ánh ngay khi xoá chi và sửa thu, không lưu số dư rời"
+   },
+   "AC-THUNHAP-07": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-07: giao dịch trước ngày đầu kỳ không tính vào số dư"
+   },
+   "AC-THUNHAP-08": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-08: người lạ bị bỏ qua, trả 200, không gọi Telegram, D1 không đổi"
+   },
+   "AC-THUNHAP-VALIDATION": {
+    "status": "FAIL",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-VALIDATION: đầu vào nguy hiểm "
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-18T17:12:36+00:00",
+  "commit": "9690a8a",
+  "results": {
+   "AC-THUNHAP-01": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-01: thu nhập ghi người nhận, danh mục đúng, cùng một quỹ không có trường ví"
+   },
+   "AC-THUNHAP-02": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-02: /sodu trả số dư quỹ và tổng thu chi tháng hiện tại, gồm cả chi cố định"
+   },
+   "AC-THUNHAP-03": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-03: /sodu dauky đặt số dư đầu kỳ, ghi change_log tao rồi sua, bot xác nhận kèm số dư"
+   },
+   "AC-THUNHAP-04": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-04: chưa đặt đầu kỳ thì tính đầu kỳ 0 trên mọi giao dịch kèm dòng nhắc; chưa có giao dịch thì 0 ₫"
+   },
+   "AC-THUNHAP-05": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-05: số dư đầu kỳ không hợp lệ bị từ chối kèm cú pháp, D1 không đổi; số âm được chấp nhận"
+   },
+   "AC-THUNHAP-06": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-06: số dư phản ánh ngay khi xoá chi và sửa thu, không lưu số dư rời"
+   },
+   "AC-THUNHAP-07": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-07: giao dịch trước ngày đầu kỳ không tính vào số dư"
+   },
+   "AC-THUNHAP-08": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-08: người lạ bị bỏ qua, trả 200, không gọi Telegram, D1 không đổi"
+   },
+   "AC-THUNHAP-VALIDATION": {
+    "status": "PASS",
+    "test": "sodu.test.ts#thunhap > AC-THUNHAP-VALIDATION: đầu vào nguy hiểm "
+   }
+  }
+ }
+}
