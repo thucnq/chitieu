@@ -1,0 +1,64 @@
+{
+ "red": {
+  "ts": "2026-12-21T02:40:40+00:00",
+  "commit": "244edd7",
+  "results": {
+   "AC-CODINH-01": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-01: thêm hai khoản cố định, mỗi khoản có mã ngắn, mẫu điện amount null, change_log tao, bot xác nhận kèm mã"
+   },
+   "AC-CODINH-02": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-02: thêm không hợp lệ trả lỗi kèm cú pháp, D1 không đổi"
+   },
+   "AC-CODINH-03": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-03: /codinh liệt kê mã, tên, số tiền, ngày, người, trạng thái tháng này và tổng; chưa có mẫu thì gợi ý"
+   },
+   "AC-CODINH-04": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-04: sửa, tắt/bật, xoá mềm mẫu; giao dịch cũ giữ nguyên; mã lạ báo không tìm thấy"
+   },
+   "AC-CODINH-05": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-05: cron 07:00 tạo 1 occurrence cho và gửi tin nháp có nút Đã trả, chưa có giao dịch"
+   },
+   "AC-CODINH-06": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-06: "
+   },
+   "AC-CODINH-07": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-07: số tiền thay đổi, hỏi số tiền, reply sai thì hỏi lại, reply số tiền thì sửa tin, bấm Đã trả lưu giao dịch"
+   },
+   "AC-CODINH-08": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-08: chỉ ngày 08/12 nhắc đúng 1 lần, ghi reminded_at; đã xác nhận trước đó thì không nhắc"
+   },
+   "AC-CODINH-09": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-09: cron chạy lại cùng ngày hoặc đồng thời vẫn chỉ 1 occurrence và 1 tin nháp"
+   },
+   "AC-CODINH-10": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-10: ngày 31 gửi vào ngày cuối tháng "
+   },
+   "AC-CODINH-11": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-11: mẫu tắt không có nháp; mẫu tạo ngày 16/12 không gửi bù, gửi từ 05/01/2027"
+   },
+   "AC-CODINH-12": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-12: chi cố định không tăng đã tiêu hạn mức, không cảnh báo mốc; /sodu có cộng 5tr"
+   },
+   "AC-CODINH-13": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-13: người lạ gõ /codinh them hoặc bấm Đã trả bị bỏ qua, 200, không gọi Telegram, D1 không đổi"
+   },
+   "AC-CODINH-VALIDATION": {
+    "status": "FAIL",
+    "test": "codinh.test.ts#codinh > AC-CODINH-VALIDATION: đầu vào nguy hiểm "
+   }
+  }
+ }
+}
