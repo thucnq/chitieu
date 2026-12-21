@@ -7,6 +7,7 @@ import { checkThresholds, budgetLimit, flexibleSpent } from '../budget/budget'
 import { handleCommand, handleEditReply, handleTxnCallback } from '../suaxoa/edit'
 import { handleBalanceCommand } from '../thunhap/balance'
 import { handleBudgetCommand } from '../hanmuc/limits'
+import { handleViewCommand } from '../xemnhanh/views'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
 
@@ -143,7 +144,12 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
   const text = msg.text ?? ''
   if (text.trimStart().startsWith('/')) {
     // Each handler returns false for commands it does not own; unknown commands stay silent.
-    for (const handler of [handleCommand, handleBalanceCommand, handleBudgetCommand])
+    for (const handler of [
+      handleCommand,
+      handleBalanceCommand,
+      handleBudgetCommand,
+      handleViewCommand,
+    ])
       if (await handler(ctx, msg)) return
     return
   }
