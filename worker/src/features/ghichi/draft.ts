@@ -7,6 +7,7 @@ import { checkThresholds, budgetLimit, flexibleSpent } from '../budget/budget'
 import { handleCommand, handleEditReply, handleTxnCallback } from '../suaxoa/edit'
 import { handleBalanceCommand } from '../thunhap/balance'
 import { handleBudgetCommand } from '../hanmuc/limits'
+import { handleFixedCallback, handleFixedCommand, handleFixedReply } from '../codinh/fixed'
 import { handleViewCommand } from '../xemnhanh/views'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
@@ -148,6 +149,7 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
       handleCommand,
       handleBalanceCommand,
       handleBudgetCommand,
+      handleFixedCommand,
       handleViewCommand,
     ])
       if (await handler(ctx, msg)) return
@@ -156,6 +158,7 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
 
   const replyTo = msg.reply_to_message?.message_id
   if (replyTo !== undefined && (await replyToCard(ctx, msg, replyTo))) return
+  if (await handleFixedReply(ctx, msg)) return
   if (await handleEditReply(ctx, msg)) return
 
   const catalog = await loadCatalog(ctx.db, ctx.members, new Date(ctx.now), ctx.sender.id)
@@ -262,10 +265,7 @@ const CALLBACK = /^d:([0-9a-f-]{36}):(save|cancel|who|cat|date)(?::([a-z0-9_]{1,
 export async function handleCallback(ctx: BotContext, cb: TgCallbackQuery): Promise<void> {
   const data = cb.data ?? ''
   if (data.startsWith('t:')) return handleTxnCallback(ctx, cb)
-  if (data.startsWith('f:')) {
-    await ctx.tg.answer(cb.id) // fixed-cost buttons: CODINH
-    return
-  }
+  if (data.startsWith('f:')) return handleFixedCallback(ctx, cb)
   const m = CALLBACK.exec(data)
   const draft = m?.[1] ? await loadDraft(ctx.db, m[1]) : null
   // The draft id alone is not enough: the button must sit on that draft's own card.

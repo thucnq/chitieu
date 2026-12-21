@@ -1,6 +1,7 @@
+import { fixedCostJob } from './features/codinh/fixed'
 import { speedAlert } from './features/hanmuc/limits'
 import { Telegram } from './features/telegram/api'
-import { telegramWebhook } from './features/telegram/webhook'
+import { readMembers, telegramWebhook } from './features/telegram/webhook'
 import { json, problem } from './http'
 
 type Handler = (req: Request, env: Env) => Promise<Response>
@@ -31,13 +32,16 @@ export default {
     }
   },
 
-  /** Hourly cron ("0 * * * *"): each job checks the VN hour itself (21:00 speed alert). */
+  /** Hourly cron ("0 * * * *"): each job checks the VN hour itself (07:00 fixed costs, 21:00 speed alert). */
   async scheduled(controller, env): Promise<void> {
     if (!env.TELEGRAM_BOT_TOKEN || !env.GROUP_CHAT_ID) {
       console.warn('scheduled: bot not configured')
       return
     }
     const tg = new Telegram(env.TELEGRAM_BOT_TOKEN, env.GROUP_CHAT_ID)
-    await speedAlert({ db: env.DB, tg, now: controller.scheduledTime })
+    const now = controller.scheduledTime
+    await speedAlert({ db: env.DB, tg, now })
+    const members = readMembers(env)
+    if (members) await fixedCostJob({ db: env.DB, tg, members, now })
   },
 } satisfies ExportedHandler<Env>
