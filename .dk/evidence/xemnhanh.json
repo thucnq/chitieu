@@ -1,0 +1,56 @@
+{
+ "red": {
+  "ts": "2026-12-21T03:59:23+00:00",
+  "commit": "244edd7",
+  "results": {
+   "AC-XEMNHANH-01": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-01: /homnay@bot và người vợ cũng dùng được"
+   },
+   "AC-XEMNHANH-02": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-02: /tuan tổng hợp thứ Hai 14/12 đến Chủ nhật 20/12, chi theo danh mục giảm dần"
+   },
+   "AC-XEMNHANH-03": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-03: /thang và /thang 11/2026 tổng hợp đúng tháng, tách cố định/linh hoạt"
+   },
+   "AC-XEMNHANH-04": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-04: /thang sai định dạng trả cú pháp"
+   },
+   "AC-XEMNHANH-05": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-05: /cuatoi không có khoản chi nào trong tháng"
+   },
+   "AC-XEMNHANH-06": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-06: /tim coi % và _ là ký tự thường"
+   },
+   "AC-XEMNHANH-07": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-07: /tim thiếu từ khoá trả cú pháp"
+   },
+   "AC-XEMNHANH-08": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-08: trạng thái rỗng của /homnay, /tuan, /thang, /tim"
+   },
+   "AC-XEMNHANH-09": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-09: giao dịch xoá mềm không xuất hiện và không được cộng vào tổng"
+   },
+   "AC-XEMNHANH-10": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-10: ranh giới tuần và tháng theo giờ VN"
+   },
+   "AC-XEMNHANH-11": {
+    "status": "FAIL",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-11: tin quá dài được chia theo dòng, mỗi tin tối đa 4.096 ký tự"
+   },
+   "AC-XEMNHANH-12": {
+    "status": "PASS",
+    "test": "commands.test.ts#xemnhanh > AC-XEMNHANH-12: người lạ gõ lệnh xem được trả 200 và không gọi Telegram"
+   }
+  }
+ }
+}
