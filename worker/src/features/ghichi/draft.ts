@@ -8,6 +8,7 @@ import { handleCommand, handleEditReply, handleTxnCallback } from '../suaxoa/edi
 import { handleBalanceCommand } from '../thunhap/balance'
 import { handleBudgetCommand } from '../hanmuc/limits'
 import { handleFixedCallback, handleFixedCommand, handleFixedReply } from '../codinh/fixed'
+import { handleViewCommand } from '../xemnhanh/views'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
 
@@ -149,6 +150,7 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
       handleBalanceCommand,
       handleBudgetCommand,
       handleFixedCommand,
+      handleViewCommand,
     ])
       if (await handler(ctx, msg)) return
     return
