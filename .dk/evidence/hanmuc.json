@@ -1,0 +1,142 @@
+{
+ "red": {
+  "ts": "2026-12-18T18:32:02+00:00",
+  "commit": "85b0917",
+  "results": {
+   "AC-HANMUC-01": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-01: đặt hạn mức danh mục, lần đầu tao, đặt lại sua kèm before/after"
+   },
+   "AC-HANMUC-02": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-02: đặt hạn mức tổng, category null, có change_log, bot xác nhận"
+   },
+   "AC-HANMUC-03": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-03: chưa có hạn mức hoặc hạn mức đã xoá thì báo chưa đặt"
+   },
+   "AC-HANMUC-04": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-04: xoá danh mục chưa có hạn mức thì báo chưa có, D1 không đổi"
+   },
+   "AC-HANMUC-05": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-05: lỗi cụ thể cho danh mục không tồn tại và danh mục thu"
+   },
+   "AC-HANMUC-06": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-06: chỉ tính chi linh hoạt trong tháng, bỏ chi cố định, khoản thu, khoản đã xoá"
+   },
+   "AC-HANMUC-07": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-07: lên 80% báo ⚠️, lên 103% báo 🚨, alert_sent ghi mốc 80 và 100 của tháng"
+   },
+   "AC-HANMUC-08": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-08: mỗi mốc báo một lần mỗi tháng, sang tháng mới báo lại"
+   },
+   "AC-HANMUC-09": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-09: nhập muộn giao dịch tháng 11 làm vượt hạn mức thì lưu vào tháng 11, không cảnh báo"
+   },
+   "AC-HANMUC-10": {
+    "status": "FAIL",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-11": {
+    "status": "FAIL",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-12": {
+    "status": "FAIL",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-13": {
+    "status": "FAIL",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-14": {
+    "status": "FAIL",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-15": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-15: người lạ bị bỏ qua, trả 200, không gọi Telegram, D1 không đổi"
+   },
+   "AC-HANMUC-VALIDATION": {
+    "status": "FAIL",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-VALIDATION: số quá lớn, thẻ script, âm, tên danh mục rất dài đều bị từ chối, D1 không đổi"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-18T18:34:10+00:00",
+  "commit": "c132c91",
+  "results": {
+   "AC-HANMUC-01": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-01: đặt hạn mức danh mục, lần đầu tao, đặt lại sua kèm before/after"
+   },
+   "AC-HANMUC-02": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-02: đặt hạn mức tổng, category null, có change_log, bot xác nhận"
+   },
+   "AC-HANMUC-03": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-03: /hanmuc liệt kê mỗi hạn mức một dòng có thanh tiến độ, danh mục theo thứ tự, tổng cuối"
+   },
+   "AC-HANMUC-04": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-04: xoá hạn mức ghi dòng amount NULL và change_log xoa; hạn mức hết áp dụng"
+   },
+   "AC-HANMUC-05": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-05: lệnh sai trả lỗi kèm cú pháp, budget và change_log không đổi"
+   },
+   "AC-HANMUC-06": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-06: chỉ tính chi linh hoạt trong tháng, bỏ chi cố định, khoản thu, khoản đã xoá"
+   },
+   "AC-HANMUC-07": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-07: lên 80% báo ⚠️, lên 103% báo 🚨, alert_sent ghi mốc 80 và 100 của tháng"
+   },
+   "AC-HANMUC-08": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-08: mỗi mốc báo một lần mỗi tháng, sang tháng mới báo lại"
+   },
+   "AC-HANMUC-09": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-09: nhập muộn giao dịch tháng 11 làm vượt hạn mức thì lưu vào tháng 11, không cảnh báo"
+   },
+   "AC-HANMUC-10": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-11": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-12": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-13": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc speed alerts "
+   },
+   "AC-HANMUC-14": {
+    "status": "PASS",
+    "test": "alerts.test.ts#hanmuc instant alerts > AC-HANMUC-14: hạn mức tổng cũng báo khi tổng chi linh hoạt vượt 80%"
+   },
+   "AC-HANMUC-15": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-15: người lạ bị bỏ qua, trả 200, không gọi Telegram, D1 không đổi"
+   },
+   "AC-HANMUC-VALIDATION": {
+    "status": "PASS",
+    "test": "commands.test.ts#hanmuc commands > AC-HANMUC-VALIDATION: số quá lớn, thẻ script, âm, tên danh mục rất dài đều bị từ chối, D1 không đổi"
+   }
+  }
+ }
+}
