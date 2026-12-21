@@ -1,0 +1,94 @@
+{
+ "red": {
+  "ts": "2026-12-21T07:17:11+00:00",
+  "commit": "6464e98",
+  "results": {
+   "AC-LICHSU-01": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-01: tạo, sửa, xoá, hoàn tác một giao dịch ghi đúng 4 dòng, đúng người, đúng thời điểm, before nối after"
+   },
+   "AC-LICHSU-02": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-02: hạn mức, khoản cố định, xác nhận chi cố định, số dư đầu kỳ mỗi thao tác đúng 1 dòng change_log"
+   },
+   "AC-LICHSU-03": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-03: câu lệnh ghi change_log thất bại thì giao dịch không đổi và bot báo \"Có lỗi, chưa lưu thay đổi\""
+   },
+   "AC-LICHSU-04": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-04: tạo thẻ xem trước, đổi người, rồi huỷ thì change_log không có dòng mới"
+   },
+   "AC-LICHSU-05": {
+    "status": "FAIL",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-05: nhiều trường đổi cùng lúc hiện đủ nhãn theo thứ tự, ngày dd/mm/yyyy, thiếu hiện \"-\""
+   },
+   "AC-LICHSU-06": {
+    "status": "FAIL",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-06: 25 dòng nhiều thực thể, /lichsu hiện đúng 20 dòng mới nhất trước, mỗi dòng có nhãn thực thể"
+   },
+   "AC-LICHSU-07": {
+    "status": "FAIL",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-07: chưa có thay đổi thì \"Chưa có thay đổi nào\"; mã không tồn tại thì \"Không tìm thấy giao dịch ZZZZ\""
+   },
+   "AC-LICHSU-08": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu chỉ thêm > AC-LICHSU-08: mã nguồn không có câu SQL sửa hoặc xoá change_log"
+   },
+   "AC-LICHSU-09": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-09: người lạ gõ /lichsu bị bỏ qua, 200, không gọi Telegram"
+   },
+   "AC-LICHSU-VALIDATION": {
+    "status": "FAIL",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-VALIDATION: mã nguy hiểm "
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-21T07:18:33+00:00",
+  "commit": "2c9e57c",
+  "results": {
+   "AC-LICHSU-01": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-01: tạo, sửa, xoá, hoàn tác một giao dịch ghi đúng 4 dòng, đúng người, đúng thời điểm, before nối after"
+   },
+   "AC-LICHSU-02": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-02: hạn mức, khoản cố định, xác nhận chi cố định, số dư đầu kỳ mỗi thao tác đúng 1 dòng change_log"
+   },
+   "AC-LICHSU-03": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-03: câu lệnh ghi change_log thất bại thì giao dịch không đổi và bot báo \"Có lỗi, chưa lưu thay đổi\""
+   },
+   "AC-LICHSU-04": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu ghi > AC-LICHSU-04: tạo thẻ xem trước, đổi người, rồi huỷ thì change_log không có dòng mới"
+   },
+   "AC-LICHSU-05": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-05: /lichsu k7qx trả các dòng cũ đến mới, giờ VN, hành động và chi tiết đúng"
+   },
+   "AC-LICHSU-06": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-06: 25 dòng nhiều thực thể, /lichsu hiện đúng 20 dòng mới nhất trước, mỗi dòng có nhãn thực thể"
+   },
+   "AC-LICHSU-07": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-07: chưa có thay đổi thì \"Chưa có thay đổi nào\"; mã không tồn tại thì \"Không tìm thấy giao dịch ZZZZ\""
+   },
+   "AC-LICHSU-08": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu chỉ thêm > AC-LICHSU-08: mã nguồn không có câu SQL sửa hoặc xoá change_log"
+   },
+   "AC-LICHSU-09": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-09: người lạ gõ /lichsu bị bỏ qua, 200, không gọi Telegram"
+   },
+   "AC-LICHSU-VALIDATION": {
+    "status": "PASS",
+    "test": "lichsu.test.ts#lichsu xem > AC-LICHSU-VALIDATION: mã nguy hiểm "
+   }
+  }
+ }
+}
