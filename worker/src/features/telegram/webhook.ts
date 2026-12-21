@@ -15,7 +15,7 @@ async function sameSecret(given: string, expected: string): Promise<boolean> {
   return crypto.subtle.timingSafeEqual(a, b)
 }
 
-function readMembers(env: Env): Member[] | null {
+export function readMembers(env: Env): Member[] | null {
   try {
     return parseMembers(env.MEMBER_IDS ?? '', env.MEMBER_NAMES ?? '')
   } catch {
