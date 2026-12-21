@@ -119,7 +119,8 @@ export async function handleFixedCommand(ctx: BotContext, msg: TgMessage): Promi
       await list(ctx)
       break
     case 'them':
-      await add(ctx, text.slice(text.toLowerCase().indexOf('them') + 4))
+      // Everything after the command word and the subcommand ('them' or 'thêm'), whatever their spelling.
+      await add(ctx, text.slice(head.length).trimStart().slice(sub.length))
       break
     case 'sua':
     case 'tat':
@@ -318,16 +319,30 @@ async function change(ctx: BotContext, action: string, args: string[]): Promise<
     return
   }
 
-  const [updated] = await ctx.db.batch([
+  // No back-fill (OQ-25) after switching back on or moving the day: a due date already reached this month,
+  // with nothing opened for it yet, starts next month.
+  const today = vnDate(ctx.now)
+  const month = today.slice(0, 7)
+  const reopened = after.active === 1 && (t.active === 0 || after.due_day !== t.due_day)
+  if (reopened && logAction === 'sua' && dueDate(month, after.due_day) <= today) {
+    const opened = await ctx.db
+      .prepare('SELECT 1 FROM fixed_occurrence WHERE template_id = ? AND month = ?')
+      .bind(t.id, month)
+      .first()
+    if (!opened && t.first_month <= month) after = { ...after, first_month: nextMonth(month) }
+  }
+
+  const statements = [
     ctx.db
       .prepare(
-        `UPDATE fixed_template SET amount = ?, due_day = ?, active = ?, deleted_at = ?, version = version + 1,
-           updated_at = ? WHERE id = ? AND version = ? AND deleted_at IS NULL`,
+        `UPDATE fixed_template SET amount = ?, due_day = ?, active = ?, first_month = ?, deleted_at = ?,
+           version = version + 1, updated_at = ? WHERE id = ? AND version = ? AND deleted_at IS NULL`,
       )
       .bind(
         after.amount,
         after.due_day,
         after.active,
+        after.first_month,
         logAction === 'xoa' ? ctx.now : null,
         ctx.now,
         t.id,
@@ -347,7 +362,19 @@ async function change(ctx: BotContext, action: string, args: string[]): Promise<
         logAction === 'xoa' ? null : templateJson(after),
         t.id,
       ),
-  ])
+  ]
+  if (logAction === 'xoa')
+    // An open draft of a deleted template can no longer be confirmed or reminded.
+    statements.push(
+      ctx.db
+        .prepare(
+          `UPDATE fixed_occurrence SET status = 'bo_qua', updated_at = ?
+           WHERE template_id = ? AND status = 'cho'
+             AND EXISTS (SELECT 1 FROM fixed_template WHERE id = ? AND deleted_at IS NOT NULL)`,
+        )
+        .bind(ctx.now, t.id, t.id),
+    )
+  const [updated] = await ctx.db.batch(statements)
   if (updated?.meta.changes !== 1) {
     await ctx.tg.send(`${t.short_code} vừa được sửa, xem lại rồi thử lại`)
     return
@@ -416,18 +443,22 @@ export async function fixedCostJob(ctx: FixedJobContext): Promise<void> {
             draftText(t, await categoryName(ctx.db, t.category_id), t.amount, dueOn, ctx.members),
             paidButton(id),
           )
-    if (messageId !== null)
-      await ctx.db
-        .prepare('UPDATE fixed_occurrence SET message_id = ? WHERE id = ?')
-        .bind(messageId, id)
-        .run()
+    // Telegram refused: release the claim so the next 07:00 run opens it again (still within the month).
+    const after =
+      messageId === null
+        ? ctx.db.prepare('DELETE FROM fixed_occurrence WHERE id = ?').bind(id)
+        : ctx.db
+            .prepare('UPDATE fixed_occurrence SET message_id = ? WHERE id = ?')
+            .bind(messageId, id)
+    await after.run()
   }
 
   // Exactly 3 days after the due date (AC-CODINH-08): a missed run skips the reminder rather than nagging weeks later.
   const { results: late } = await ctx.db
     .prepare(
       `SELECT o.id, o.due_date, o.amount, t.name FROM fixed_occurrence o JOIN fixed_template t ON t.id = o.template_id
-       WHERE o.status = 'cho' AND o.reminded_at IS NULL AND o.due_date = ?`,
+       WHERE o.status = 'cho' AND o.reminded_at IS NULL AND o.due_date = ?
+         AND t.active = 1 AND t.deleted_at IS NULL`,
     )
     .bind(addDays(today, -REMIND_AFTER_DAYS))
     .all<{ id: string; due_date: string; amount: number | null; name: string }>()
@@ -463,7 +494,8 @@ export async function handleFixedReply(ctx: BotContext, msg: TgMessage): Promise
   const o = await ctx.db
     .prepare(
       `SELECT o.id, o.template_id, o.month, o.due_date, o.status, o.amount, o.message_id
-       FROM fixed_occurrence o WHERE o.message_id = ? AND o.status = 'cho'`,
+       FROM fixed_occurrence o JOIN fixed_template t ON t.id = o.template_id
+       WHERE o.message_id = ? AND o.status = 'cho' AND t.amount IS NULL`,
     )
     .bind(replyTo)
     .first<Occurrence>()
@@ -480,18 +512,35 @@ export async function handleFixedReply(ctx: BotContext, msg: TgMessage): Promise
     .bind(o.template_id)
     .first<Template>()
   if (!t) return false
-  await ctx.db
+  const updated = await ctx.db
     .prepare(
       "UPDATE fixed_occurrence SET amount = ?, updated_at = ? WHERE id = ? AND status = 'cho'",
     )
     .bind(amount, ctx.now, o.id)
     .run()
+  if (updated.meta.changes !== 1) return true // paid meanwhile: leave the paid message alone
   await ctx.tg.edit(
     replyTo,
     draftText(t, await categoryName(ctx.db, t.category_id), amount, o.due_date, ctx.members),
     paidButton(o.id),
   )
   return true
+}
+
+/** Why a press did not pay: already paid, template removed or switched off, or no amount yet. */
+async function notPaidReason(db: D1Database, occurrenceId: string): Promise<string> {
+  const row = await db
+    .prepare(
+      `SELECT o.status, o.amount, t.active, t.deleted_at FROM fixed_occurrence o
+       JOIN fixed_template t ON t.id = o.template_id WHERE o.id = ?`,
+    )
+    .bind(occurrenceId)
+    .first<{ status: string; amount: number | null; active: number; deleted_at: number | null }>()
+  if (!row) return 'Không tìm thấy khoản cố định'
+  if (row.status === 'da_tra') return 'Đã trả rồi'
+  if (row.deleted_at !== null || row.status === 'bo_qua') return 'Khoản cố định đã xoá'
+  if (row.active === 0) return 'Khoản cố định đang tắt'
+  return 'Chưa có số tiền, reply số tiền trước'
 }
 
 const PAID_CALLBACK = /^f:([0-9a-f-]{36}|[A-Za-z0-9_-]{1,40}):paid$/
@@ -510,7 +559,10 @@ export async function handleFixedCallback(ctx: BotContext, cb: TgCallbackQuery):
       const [flipped] = await ctx.db.batch([
         ctx.db
           .prepare(
-            "UPDATE fixed_occurrence SET status = 'da_tra', updated_at = ? WHERE id = ? AND status = 'cho' AND amount IS NOT NULL",
+            `UPDATE fixed_occurrence SET status = 'da_tra', updated_at = ?
+             WHERE id = ? AND status = 'cho' AND amount IS NOT NULL
+               AND EXISTS (SELECT 1 FROM fixed_template t
+                           WHERE t.id = template_id AND t.active = 1 AND t.deleted_at IS NULL)`,
           )
           .bind(ctx.now, occurrenceId),
         ctx.db
@@ -533,7 +585,8 @@ export async function handleFixedCallback(ctx: BotContext, cb: TgCallbackQuery):
           )
           .bind(uuidv7(ctx.now), ctx.sender.id, ctx.now, txnId),
       ])
-      if (flipped?.meta.changes !== 1) return ctx.tg.answer(cb.id, 'Đã trả rồi')
+      if (flipped?.meta.changes !== 1)
+        return ctx.tg.answer(cb.id, await notPaidReason(ctx.db, occurrenceId))
       code = candidate
     } catch (err) {
       if (!(err instanceof Error && /UNIQUE.*short_code/.test(err.message))) throw err
