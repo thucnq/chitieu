@@ -504,4 +504,82 @@ describe('codinh', () => {
     expect(ofMethod(tg.calls.slice(start), 'sendMessage')).toHaveLength(0)
     expect(await snapshot()).toBe(before)
   })
+
+  it('AC-CODINH-01: /codinh thêm có dấu (và /codinh@bot thêm) cũng thêm được', async () => {
+    const r1 = await codinh('/codinh thêm Tiền nước; 200k; 15; Điện nước & Internet; vk')
+    const r2 = await codinh('/codinh@chitieu_bot them Tiền nước; 200k; 15; Điện nước & Internet; vk')
+    const t = await templates()
+    expect(t).toHaveLength(2)
+    for (const [reply, row] of [
+      [r1, t[0]],
+      [r2, t[1]],
+    ] as const) {
+      expect(reply).toBe(
+        `Đã thêm khoản cố định ${row?.short_code}: Tiền nước · 200.000 ₫ · ngày 15 · Điện nước & Internet · Vợ`,
+      )
+      expect(row).toMatchObject({ amount: 200000, due_day: 15, spender_id: '1002', active: 1 })
+    }
+  })
+
+  it('AC-CODINH-04: mẫu đã xoá hoặc tắt không được nhắc và nút Đã trả cũ không tạo giao dịch', async () => {
+    await seedTemplate(NHA)
+    await seedTemplate({ id: 'tpl-net', code: 'NET2', name: 'Internet', day: 5, amount: 300000, category: 'chi_dien_nuoc' })
+    const first = messages(await runCron(AT_0700('2026-12-05')))
+    expect(first).toHaveLength(2)
+    const occs = await occurrences()
+    const nha = occs.find((o) => o.template_id === 'tpl-nha')
+    const net = occs.find((o) => o.template_id === 'tpl-net')
+    const msgOf = (name: string) =>
+      first.find((c) => (c.params.text ?? '').includes(name))?.resultId ?? 0
+
+    await codinh('/codinh xoa TN5A')
+    await codinh('/codinh tat NET2')
+
+    const reminders = await runCron(AT_0700('2026-12-08'))
+    expect(messages(reminders)).toHaveLength(0)
+
+    const delPress = await pressCb(msgOf('Tiền nhà'), `f:${nha?.id}:paid`, 1001)
+    expect(delPress.res.status).toBe(200)
+    expect(ofMethod(delPress.calls, 'answerCallbackQuery')[0]?.params.text).toContain('đã xoá')
+    expect((await occurrences()).find((o) => o.id === nha?.id)?.status).toBe('bo_qua')
+
+    const offPress = await pressCb(msgOf('Internet'), `f:${net?.id}:paid`, 1002)
+    expect(offPress.res.status).toBe(200)
+    expect(ofMethod(offPress.calls, 'answerCallbackQuery')[0]?.params.text).toContain('đang tắt')
+
+    expect(await fixedTxns()).toHaveLength(0)
+    expect((await logs()).filter((l) => l.action === 'xac_nhan')).toHaveLength(0)
+  })
+
+  it('AC-CODINH-11: bật lại hoặc sửa ngày về ngày đã qua thì không gửi bù tháng này', async () => {
+    await seedTemplate(NHA)
+    await seedTemplate({ id: 'tpl-net', code: 'NET2', name: 'Internet', day: 25, amount: 300000, category: 'chi_dien_nuoc' })
+
+    await codinh('/codinh tat TN5A')
+    await codinh('/codinh tat TN5A')
+    let t = await templates()
+    expect(t.find((x) => x.id === 'tpl-nha')).toMatchObject({ active: 1, first_month: '2027-01' })
+
+    const sua = await codinh('/codinh sua NET2 ngay 3')
+    expect(sua.startsWith('Đã sửa NET2')).toBe(true)
+    t = await templates()
+    expect(t.find((x) => x.id === 'tpl-net')).toMatchObject({ due_day: 3, first_month: '2027-01' })
+
+    const calls = await runCron(AT_0700('2026-12-17'))
+    expect(messages(calls)).toHaveLength(0)
+    expect(await occurrences()).toHaveLength(0)
+  })
+
+  it('AC-CODINH-07: reply vào nháp khoản số tiền cố định không đổi số tiền', async () => {
+    const { messageId, msg } = await rentCard()
+    const { res, calls } = await sendText('850k', {
+      from: 1002,
+      replyTo: { messageId, isBot: true, text: msg.params.text },
+    })
+    expect(res.status).toBe(200)
+    expect((await occurrences())[0]?.amount).toBe(5000000)
+    expect(
+      ofMethod(calls, 'editMessageText').filter((c) => c.params.message_id === messageId),
+    ).toHaveLength(0)
+  })
 })
