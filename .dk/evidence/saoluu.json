@@ -32,5 +32,39 @@
     "test": "(không biên dịch)"
    }
   }
+ },
+ "green": {
+  "ts": "2026-12-24T09:54:55+00:00",
+  "commit": "801384a",
+  "results": {
+   "AC-SAOLUU-01": {
+    "status": "PASS",
+    "test": "backup.test.ts#saoluu cron backup > AC-SAOLUU-01: 20:00 UTC 15/12 ghi đúng 15 file backup/2026-12-16/<bảng>.ndjson, số dòng = COUNT"
+   },
+   "AC-SAOLUU-02": {
+    "status": "PASS",
+    "test": "backup.test.ts#saoluu cron backup > AC-SAOLUU-02: bảng rỗng cho file 0 byte, bảng 25.000 dòng đủ 25.000 dòng"
+   },
+   "AC-SAOLUU-03": {
+    "status": "PASS",
+    "test": "backup.test.ts#saoluu cron backup > AC-SAOLUU-03: giữ 90 ngày, xoá thư mục 2026-09-16 và 2026-09-17, giữ 2026-09-18 và 2026-12-15"
+   },
+   "AC-SAOLUU-04": {
+    "status": "PASS",
+    "test": "backup.test.ts#saoluu cron backup > AC-SAOLUU-04: chạy lại cùng ngày ghi đè cùng khoá, file giao dịch thêm 1 dòng"
+   },
+   "AC-SAOLUU-05": {
+    "status": "PASS",
+    "test": "backup.test.ts#saoluu cron backup > AC-SAOLUU-05: R2 put ném lỗi thì gửi đúng 1 tin cảnh báo, log chỉ có mã lỗi, không có nội dung dòng"
+   },
+   "AC-SAOLUU-06": {
+    "status": "PASS",
+    "test": "restore.test.ts#saoluu restore round-trip > AC-SAOLUU-06: backup -> xoá sạch D1 -> khôi phục, mọi bảng giống hệt từng dòng"
+   },
+   "AC-SAOLUU-07": {
+    "status": "PASS",
+    "test": "runbook.test.ts#saoluu runbook > AC-SAOLUU-07: có mục \"Khôi phục từ sao lưu R2 vào D1 staging\" và \"Khôi phục bằng D1 Time Travel\""
+   }
+  }
  }
 }
