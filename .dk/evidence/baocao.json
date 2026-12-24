@@ -1,0 +1,80 @@
+{
+ "red": {
+  "ts": "2026-12-24T03:41:47+00:00",
+  "commit": "7759dbb",
+  "results": {
+   "AC-BAOCAO-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-08": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-09": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-10": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-11": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-12": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-13": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-14": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-15": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-16": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-17": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-BAOCAO-18": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ }
+}
