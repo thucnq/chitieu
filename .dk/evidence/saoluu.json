@@ -1,0 +1,36 @@
+{
+ "red": {
+  "ts": "2026-12-24T09:52:50+00:00",
+  "commit": "6dfd31d",
+  "results": {
+   "AC-SAOLUU-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-SAOLUU-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ }
+}
