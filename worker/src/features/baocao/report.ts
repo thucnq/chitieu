@@ -392,11 +392,23 @@ export async function listTransactions(db: D1Database, month: string, f: TxnFilt
 
 // ---------- change history ----------
 
-function parseJson(s: string | null): Record<string, unknown> | null {
+/** Telegram user ids never leave the worker (ADR 0003): every string equal to a member id becomes its role. */
+function maskMembers(v: unknown, roles: Map<string, Role>): unknown {
+  if (typeof v === 'string') return roles.get(v) ?? v
+  if (Array.isArray(v)) return v.map((x) => maskMembers(x, roles))
+  if (typeof v === 'object' && v !== null) {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskMembers(x, roles)]))
+  }
+  return v
+}
+
+function parseSnapshot(s: string | null, roles: Map<string, Role>): Record<string, unknown> | null {
   if (s === null) return null
   try {
     const v: unknown = JSON.parse(s)
-    return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null
+    return typeof v === 'object' && v !== null && !Array.isArray(v)
+      ? (maskMembers(v, roles) as Record<string, unknown>)
+      : null
   } catch {
     return null
   }
@@ -410,6 +422,12 @@ export function vnDateTime(ms: number): string {
 
 export async function listChanges(db: D1Database, page: number, size: number) {
   const count = await db.prepare('SELECT COUNT(*) AS total FROM change_log').first<{ total: number }>()
+  const roles = new Map(
+    (await db.prepare('SELECT id, role FROM member').all<{ id: string; role: Role }>()).results.map((m) => [
+      m.id,
+      m.role,
+    ]),
+  )
   const rows = await db
     .prepare(
       `SELECT l.id, l.at, l.entity, l.entity_id, l.entity_code, l.action, l.before_json, l.after_json,
@@ -441,8 +459,8 @@ export async function listChanges(db: D1Database, page: number, size: number) {
       entityId: r.entity_id,
       entityCode: r.entity_code,
       action: r.action,
-      before: parseJson(r.before_json),
-      after: parseJson(r.after_json),
+      before: parseSnapshot(r.before_json, roles),
+      after: parseSnapshot(r.after_json, roles),
     })),
     page,
     size,

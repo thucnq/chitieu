@@ -26,6 +26,8 @@ function guard(res: Response): Response {
   const out = new Response(res.body, res)
   out.headers.set('Cache-Control', 'no-store')
   out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  out.headers.set('Referrer-Policy', 'no-referrer')
+  out.headers.set('X-Content-Type-Options', 'nosniff')
   return out
 }
 
@@ -54,7 +56,7 @@ async function route(path: string, url: URL, env: Env, now: number): Promise<Res
   }
   const m = /^\/api\/report\/months\/([^/]+)(\/transactions)?$/.exec(path)
   if (!m?.[1]) return problem(404, 'Không tìm thấy')
-  const month = decodeURIComponent(m[1])
+  const month = m[1]
   if (!MONTH_RE.test(month)) return problem(400, 'Tháng không hợp lệ', 'Dùng định dạng YYYY-MM')
   if (!m[2]) return json(await monthReport(env.DB, month, now))
 
@@ -87,13 +89,19 @@ export async function reportApi(req: Request, env: Env): Promise<Response> {
 async function handle(req: Request, env: Env): Promise<Response> {
   if (req.method !== 'GET') return problem(405, 'Phương thức không hỗ trợ')
   const now = Date.now()
-  if (env.ACCESS_REQUIRED === 'true' && !(await accessAllowed(req, env, now))) {
+  // Fail closed: any value other than unset / 'true' / 'false' is a config error, never a silent token-only mode.
+  const access = env.ACCESS_REQUIRED
+  if (access !== undefined && access !== 'true' && access !== 'false') {
+    return problem(503, 'Thiếu cấu hình báo cáo')
+  }
+  if (access === 'true' && !(await accessAllowed(req, env, now))) {
     return problem(403, 'Không có quyền xem báo cáo')
   }
   const key = env.REPORT_HMAC_KEY
   if (!key) return problem(503, 'Thiếu cấu hình báo cáo')
   const auth = req.headers.get('Authorization') ?? ''
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
+  if (token === '') return problem(401, 'Thiếu link báo cáo', 'Gõ /baocao trong nhóm để lấy link')
   if (!(await verifyToken(key, token, now))) {
     return problem(401, 'Link đã hết hạn', 'Gõ /baocao trong nhóm để lấy link mới')
   }

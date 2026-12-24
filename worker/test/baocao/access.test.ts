@@ -114,6 +114,27 @@ describe('baocao Cloudflare Access', () => {
   })
 })
 
+describe('baocao ACCESS_REQUIRED fail closed', () => {
+  useReportHarness()
+  beforeEach(() => {
+    stubJwks([good.jwk])
+  })
+
+  it('AC-BAOCAO-03: ACCESS_REQUIRED khác rỗng/true/false (True, 1, yes) trả 503 problem+json dù token hợp lệ', async () => {
+    for (const v of ['True', '1', 'yes', 'TRUE', 'on']) {
+      for (const p of PATHS) {
+        const { res, body } = await api(p, { env: { ...accessEnv, ACCESS_REQUIRED: v } })
+        expectProblem(res, body, 503)
+      }
+    }
+  })
+
+  it('AC-BAOCAO-03: ACCESS_REQUIRED = false, token hợp lệ, không JWT thì 200', async () => {
+    const { res } = await api('/meta', { env: { ...accessEnv, ACCESS_REQUIRED: 'false' } })
+    expect(res.status).toBe(200)
+  })
+})
+
 describe('baocao webhook ngoài Access', () => {
   useReportHarness()
   beforeEach(() => {

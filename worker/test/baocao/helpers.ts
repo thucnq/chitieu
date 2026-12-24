@@ -226,6 +226,8 @@ export async function txns(
 export function expectHardened(res: Response): void {
   expect(res.headers.get('Cache-Control')).toBe('no-store')
   expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  expect(res.headers.get('Referrer-Policy')).toBe('no-referrer')
+  expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
 }
 
 export function expectProblem(res: Response, body: unknown, status: number): void {

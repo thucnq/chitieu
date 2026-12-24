@@ -58,6 +58,14 @@ describe('baocao lenh /baocao', () => {
     expect(sentTexts(calls)[0]).toMatch(/\nLink hết hạn 06\/01 01:30$/)
   })
 
+  it('AC-BAOCAO-01: chưa cấu hình PUBLIC_URL thì trả đúng "Chưa cấu hình báo cáo web", không có link', async () => {
+    const env = { ...reportEnv, PUBLIC_URL: undefined }
+    const { res, calls } = await sendWith(env, '/baocao', ID_CHONG)
+    expect(res.status).toBe(200)
+    expect(sentTexts(calls)).toEqual(['Chưa cấu hình báo cáo web'])
+    expect(JSON.stringify(calls)).not.toContain('?t=')
+  })
+
   it('AC-BAOCAO-18: người lạ gõ /baocao thì trả 200 và không gọi Telegram', async () => {
     const before = tg.calls.length
     const { res, calls } = await sendWith(reportEnv, '/baocao', 424242)

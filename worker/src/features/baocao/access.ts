@@ -31,11 +31,27 @@ function decodeJson<T>(part: string): T | null {
   }
 }
 
+const KEYS_TTL_MS = 10 * 60 * 1000
+const KEYS_TIMEOUT_MS = 3000
+let keyCache: { team: string; at: number; keys: Jwk[] } | null = null
+
 async function fetchKeys(teamDomain: string): Promise<Jwk[]> {
-  const res = await fetch(`https://${teamDomain}/cdn-cgi/access/certs`)
+  const res = await fetch(`https://${teamDomain}/cdn-cgi/access/certs`, {
+    signal: AbortSignal.timeout(KEYS_TIMEOUT_MS),
+  })
   if (!res.ok) return []
   const body = (await res.json()) as { keys?: Jwk[] }
   return Array.isArray(body.keys) ? body.keys : []
+}
+
+/** JWKS cached per isolate for 10 minutes; an unknown kid refetches once (key rotation). */
+async function findKey(teamDomain: string, kid: string, nowMs: number): Promise<Jwk | undefined> {
+  const fresh = keyCache?.team === teamDomain && nowMs - keyCache.at < KEYS_TTL_MS
+  const cached = fresh ? keyCache?.keys.find((k) => k.kid === kid) : undefined
+  if (cached) return cached
+  const keys = await fetchKeys(teamDomain)
+  if (keys.length > 0) keyCache = { team: teamDomain, at: nowMs, keys }
+  return keys.find((k) => k.kid === kid)
 }
 
 function splitList(s: string | undefined): string[] {
@@ -60,7 +76,7 @@ export async function accessAllowed(req: Request, env: Env, nowMs: number): Prom
   if (header?.alg !== 'RS256' || !header.kid || !claims) return false
 
   try {
-    const jwk = (await fetchKeys(team)).find((k) => k.kid === header.kid)
+    const jwk = await findKey(team, header.kid, nowMs)
     if (!jwk) return false
     const key = await crypto.subtle.importKey(
       'jwk',

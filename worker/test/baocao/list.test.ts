@@ -4,6 +4,8 @@ import {
   db,
   expectProblem,
   fold,
+  makeCard,
+  pressCb,
   put,
   qs,
   seedFixedExtra,
@@ -387,6 +389,48 @@ describe('baocao lich su thay doi', () => {
     const { items } = (await api<ChangePage>('/changes')).body
     expect(items.map((i) => i.entity)).toEqual(['fixed_template', 'opening_balance', 'budget'])
     expect(items[2]?.entityCode).toBe('Tổng chi linh hoạt')
+  })
+
+  it('AC-BAOCAO-13: lịch sử không lộ user id Telegram: chuỗi trùng id thành viên được đổi thành vai trò', async () => {
+    await seedLog({
+      id: 'p1',
+      entityId: 'id-p1',
+      code: 'p001',
+      at: BASE,
+      before: { spender_id: '1002', list: ['1002', 'khac'] },
+      after: {
+        amount: 50000,
+        count: 1001,
+        spender_id: '1001',
+        entered_by_id: '1002',
+        nested: { by: '1001' },
+        note: 'ăn phở',
+        list: ['1001', '1002', 'khac'],
+      },
+    })
+    const { res, body } = await api<ChangePage>('/changes')
+    expect(res.status).toBe(200)
+    const row = body.items[0]
+    expect(row?.after).toEqual({
+      amount: 50000,
+      count: 1001,
+      spender_id: 'chong',
+      entered_by_id: 'vo',
+      nested: { by: 'chong' },
+      note: 'ăn phở',
+      list: ['chong', 'vo', 'khac'],
+    })
+    expect(row?.before).toEqual({ spender_id: 'vo', list: ['vo', 'khac'] })
+    expect(JSON.stringify(body)).not.toMatch(/"100[12]"/)
+  })
+
+  it('AC-BAOCAO-13: chi lưu qua thẻ bot rồi xem /changes không chứa user id dạng chuỗi', async () => {
+    const card = await makeCard('rau 100k')
+    await pressCb(card.messageId, `d:${card.draftId}:save`)
+    const { res, body } = await api<ChangePage>('/changes')
+    expect(res.status).toBe(200)
+    expect(body.items.length).toBeGreaterThan(0)
+    expect(JSON.stringify(body)).not.toMatch(/"100[12]"/)
   })
 
   it('AC-BAOCAO-13: tham số trang sai trả 400', async () => {

@@ -25,6 +25,7 @@ describe('web tinh', () => {
     }
     expect(block).toContain('X-Robots-Tag: noindex, nofollow')
     expect(block).toContain('Cache-Control: no-store')
+    expect(block).toContain('Referrer-Policy: no-referrer')
   })
 
   it('AC-BAOCAO-15: styles.css không đặt width hoặc min-width cố định lớn hơn 360px và có .scroll-x cuộn ngang', () => {

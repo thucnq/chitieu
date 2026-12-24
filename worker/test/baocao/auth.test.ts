@@ -94,6 +94,14 @@ describe('baocao headers', () => {
     }
   })
 
+  it('AC-BAOCAO-05: có Referrer-Policy no-referrer và X-Content-Type-Options nosniff', async () => {
+    for (const p of PATHS) {
+      const { res } = await api(p)
+      expect(res.headers.get('Referrer-Policy'), p).toBe('no-referrer')
+      expect(res.headers.get('X-Content-Type-Options'), p).toBe('nosniff')
+    }
+  })
+
   it('AC-BAOCAO-05: lỗi 400 và 401 cũng có no-store và noindex', async () => {
     const bad = await api('/months/2026-13')
     expectProblem(bad.res, bad.body, 400)
