@@ -11,3 +11,20 @@
 body { margin: 0; background: var(--bg); color: var(--fg); }
 main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
 h1 { color: var(--accent); }
+
+/* Report page (AC-BAOCAO-15): nothing wider than the viewport; wide tables scroll inside .scroll-x. */
+*, *::before, *::after { box-sizing: border-box; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
+.tile { display: flex; flex-direction: column; padding: 0.5rem; border: 1px solid currentColor; border-radius: 0.5rem; }
+.tile-label { font-size: 0.85rem; opacity: 0.8; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.tabs button[aria-pressed='true'] { font-weight: bold; color: var(--accent); }
+.scroll-x { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; }
+th, td { padding: 0.25rem 0.5rem; text-align: left; white-space: nowrap; }
+.bars { list-style: none; padding: 0; }
+.bars li { display: grid; grid-template-columns: 1fr 2fr auto; gap: 0.5rem; align-items: center; }
+.bar { display: block; height: 0.6rem; background: var(--accent); }
+.budget-xanh { color: #2b8a3e; }
+.budget-vang { color: #e67700; }
+.budget-do { color: #c92a2a; }

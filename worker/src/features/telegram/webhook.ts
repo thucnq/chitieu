@@ -73,7 +73,10 @@ export async function telegramWebhook(req: Request, env: Env): Promise<Response>
   }
 
   const tg = new Telegram(env.TELEGRAM_BOT_TOKEN, env.GROUP_CHAT_ID)
-  const ctx: BotContext = { db: env.DB, tg, members, sender, now }
+  // PUBLIC_URL is required: falling back to the request origin could hand out a *.workers.dev link past Access.
+  const report =
+    env.REPORT_HMAC_KEY && env.PUBLIC_URL ? { key: env.REPORT_HMAC_KEY, baseUrl: env.PUBLIC_URL } : undefined
+  const ctx: BotContext = { db: env.DB, tg, members, sender, now, ...(report ? { report } : {}) }
   try {
     if (update.callback_query) {
       await handleCallback(ctx, update.callback_query)

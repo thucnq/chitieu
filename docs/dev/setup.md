@@ -103,7 +103,7 @@ Mỗi môi trường một bộ riêng. Lệnh hỏi giá trị qua bàn phím, 
 
 ```bash
 cd worker
-for name in TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET REPORT_HMAC_KEY GROUP_CHAT_ID MEMBER_IDS MEMBER_NAMES REPORT_EMAILS ACCESS_AUD ACCESS_TEAM_DOMAIN; do
+for name in TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET REPORT_HMAC_KEY GROUP_CHAT_ID MEMBER_IDS MEMBER_NAMES REPORT_EMAILS ACCESS_AUD ACCESS_TEAM_DOMAIN PUBLIC_URL ACCESS_REQUIRED; do
   npx wrangler secret put "$name" --env staging
 done
 # production: thao tác người, cùng vòng lặp nhưng bỏ --env staging
@@ -118,6 +118,8 @@ done
 | `MEMBER_IDS` | 2 user_id, thứ tự chồng, vợ, cách nhau dấu phẩy |
 | `MEMBER_NAMES` | 2 tên gọi, cùng thứ tự |
 | `REPORT_EMAILS` | 2 email được xem báo cáo, cách nhau dấu phẩy |
+| `PUBLIC_URL` | gốc link báo cáo, vd `https://chitieu.<domain>` (staging: `https://chitieu-staging.<subdomain>.workers.dev`); thiếu thì `/baocao` và tổng kết tháng không gửi link |
+| `ACCESS_REQUIRED` | production: `true` (bắt buộc kiểm JWT Cloudflare Access); staging: `false`; giá trị khác thì API báo cáo trả 503 |
 | `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` | lấy ở mục "Cấu hình Cloudflare Access" (staging có thể bỏ trống nếu không bật Access) |
 
 Kiểm tra (chỉ hiện tên, không hiện giá trị): `npx wrangler secret list --env staging`.
