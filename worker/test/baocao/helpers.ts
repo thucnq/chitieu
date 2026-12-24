@@ -302,7 +302,7 @@ export async function put(...list: Put[]): Promise<string[]> {
   return full.map((f) => f.code)
 }
 
-export async function seedLog(l: {
+export interface LogSeed {
   id: string
   entity?: 'transaction' | 'budget' | 'fixed_template' | 'opening_balance'
   entityId: string
@@ -312,32 +312,41 @@ export async function seedLog(l: {
   at: number
   before?: object | null
   after?: object | null
-}): Promise<void> {
-  await db.batch([
+}
+
+/** Inserts many change_log rows (and the members) in one db.batch. */
+export async function seedLogs(list: LogSeed[]): Promise<void> {
+  const stmts = [
     db.prepare(
       "INSERT OR IGNORE INTO member (id, role, display_name, updated_at) VALUES ('1001', 'chong', 'Chồng', 0)",
     ),
     db.prepare(
       "INSERT OR IGNORE INTO member (id, role, display_name, updated_at) VALUES ('1002', 'vo', 'Vợ', 0)",
     ),
-  ])
-  await db
-    .prepare(
-      `INSERT INTO change_log (id, entity, entity_id, entity_code, action, actor_id, at, before_json, after_json)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
-      l.id,
-      l.entity ?? 'transaction',
-      l.entityId,
-      l.code,
-      l.action ?? 'tao',
-      l.actor ?? '1001',
-      l.at,
-      l.before == null ? null : JSON.stringify(l.before),
-      l.after == null ? null : JSON.stringify(l.after),
-    )
-    .run()
+    ...list.map((l) =>
+      db
+        .prepare(
+          `INSERT INTO change_log (id, entity, entity_id, entity_code, action, actor_id, at, before_json, after_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          l.id,
+          l.entity ?? 'transaction',
+          l.entityId,
+          l.code,
+          l.action ?? 'tao',
+          l.actor ?? '1001',
+          l.at,
+          l.before == null ? null : JSON.stringify(l.before),
+          l.after == null ? null : JSON.stringify(l.after),
+        ),
+    ),
+  ]
+  await db.batch(stmts)
+}
+
+export async function seedLog(l: LogSeed): Promise<void> {
+  await seedLogs([l])
 }
 
 /** Epoch seconds -> "dd/mm HH:mm" in Vietnam time (UTC+7). */

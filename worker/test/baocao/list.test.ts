@@ -8,10 +8,11 @@ import {
   qs,
   seedFixedExtra,
   seedLog,
+  seedLogs,
   txns,
   useReportHarness,
 } from './helpers'
-import type { ChangePage, ReportMeta, TransactionPage, TransactionRow } from './helpers'
+import type { ChangePage, LogSeed, ReportMeta, TransactionPage, TransactionRow } from './helpers'
 
 interface Model {
   id: string
@@ -304,8 +305,9 @@ describe('baocao lich su thay doi', () => {
   const BASE = Date.parse('2026-12-10T00:00:00Z')
 
   async function seed70(): Promise<void> {
+    const list: LogSeed[] = []
     for (let i = 0; i < 70; i++) {
-      await seedLog({
+      list.push({
         id: `log-${String(i).padStart(3, '0')}`,
         entityId: `id-${i}`,
         code: `c${String(i).padStart(3, '0')}`,
@@ -316,6 +318,7 @@ describe('baocao lich su thay doi', () => {
         after: { amount: i + 1, note: `n${i}` },
       })
     }
+    await seedLogs(list)
   }
 
   it('AC-BAOCAO-13: 70 dòng lịch sử, trang 1 có 50, trang 2 có 20, mới nhất trước', async () => {
