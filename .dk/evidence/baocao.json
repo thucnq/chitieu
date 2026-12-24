@@ -76,5 +76,83 @@
     "test": "(không biên dịch)"
    }
   }
+ },
+ "green": {
+  "ts": "2026-12-24T03:44:28+00:00",
+  "commit": "f0cef9b",
+  "results": {
+   "AC-BAOCAO-01": {
+    "status": "PASS",
+    "test": "bot.test.ts#baocao lenh /baocao > AC-BAOCAO-01: thành viên gõ /baocao nhận đúng 1 tin có link, token hợp lệ hết hạn sau đúng 7 ngày, kèm giờ hết hạn"
+   },
+   "AC-BAOCAO-02": {
+    "status": "PASS",
+    "test": "ReportPage.test.tsx#ReportPage token > AC-BAOCAO-02: không có token thì không gọi API và hiện cảnh báo hết hạn "
+   },
+   "AC-BAOCAO-03": {
+    "status": "PASS",
+    "test": "access.test.ts#baocao Cloudflare Access > AC-BAOCAO-03: thiếu header Cf-Access-Jwt-Assertion trả 403 problem+json"
+   },
+   "AC-BAOCAO-04": {
+    "status": "PASS",
+    "test": "access.test.ts#baocao webhook ngoài Access > AC-BAOCAO-04: webhook đúng secret, không có header Access, vẫn được xử lý"
+   },
+   "AC-BAOCAO-05": {
+    "status": "PASS",
+    "test": "static.test.ts#web tinh > AC-BAOCAO-05: index.html có <meta name=\"robots\" content=\"noindex\"> và viewport"
+   },
+   "AC-BAOCAO-06": {
+    "status": "PASS",
+    "test": "ReportPage.test.tsx#ReportPage hien thi > AC-BAOCAO-06: các ô Thu, Chi, Tiết kiệm, Tỷ lệ tiết kiệm, Số dư quỹ có giá trị đúng; tỷ lệ 40,0% kèm chênh +10,0"
+   },
+   "AC-BAOCAO-07": {
+    "status": "PASS",
+    "test": "month.test.ts#baocao so du, co dinh va linh hoat > AC-BAOCAO-07: tháng hiện tại, số dư tính đến hôm nay: đầu kỳ + thu - chi "
+   },
+   "AC-BAOCAO-08": {
+    "status": "PASS",
+    "test": "month.test.ts#baocao han muc theo mau > AC-BAOCAO-08: tốc độ 0,9 xanh; 1,1 vàng; 1,4 đỏ; đã tiêu 100% đỏ; kèm đã tiêu, %, dự phóng"
+   },
+   "AC-BAOCAO-09": {
+    "status": "PASS",
+    "test": "month.test.ts#baocao chi theo danh muc nguoi ngay > AC-BAOCAO-09: chi theo danh mục giảm dần, chỉ danh mục có tiền; thu theo danh mục"
+   },
+   "AC-BAOCAO-10": {
+    "status": "PASS",
+    "test": "month.test.ts#baocao xu huong 6 thang > AC-BAOCAO-10: 6 điểm 07-12/2026 cũ trước, tháng 08 không giao dịch có thu = 0, chi = 0"
+   },
+   "AC-BAOCAO-11": {
+    "status": "PASS",
+    "test": "month.test.ts#baocao top 10 khoan chi lon > AC-BAOCAO-11: đúng 10 khoản chi lớn nhất giảm dần, bỏ khoản thu; bằng tiền ở vị trí 10-11 thì ngày mới hơn đứng trước"
+   },
+   "AC-BAOCAO-12": {
+    "status": "PASS",
+    "test": "list.test.ts#baocao bang chi tiet co loc > AC-BAOCAO-12: 120 giao dịch, trang 1-3 gồm 50, 50, 20 dòng, mới nhất trước, kèm tổng số dòng và tổng tiền"
+   },
+   "AC-BAOCAO-13": {
+    "status": "PASS",
+    "test": "list.test.ts#baocao lich su thay doi > AC-BAOCAO-13: 70 dòng lịch sử, trang 1 có 50, trang 2 có 20, mới nhất trước"
+   },
+   "AC-BAOCAO-14": {
+    "status": "PASS",
+    "test": "ReportPage.test.tsx#ReportPage hien thi > AC-BAOCAO-14: tháng không có dữ liệu hiện \"Chưa có dữ liệu tháng này\""
+   },
+   "AC-BAOCAO-15": {
+    "status": "PASS",
+    "test": "ReportPage.test.tsx#ReportPage hien thi > AC-BAOCAO-15: số 1250000 hiện 1.250.000 ₫ và -500000 hiện -500.000 ₫"
+   },
+   "AC-BAOCAO-16": {
+    "status": "PASS",
+    "test": "bot.test.ts#baocao tong ket thang 08:00 ngay 1 > AC-BAOCAO-16: 01:00 UTC ngày 1 gửi đúng 1 tin tổng kết 12/2026 với 3 danh mục chi nhiều nhất, số hạn mức vượt và link 7 ngày"
+   },
+   "AC-BAOCAO-17": {
+    "status": "PASS",
+    "test": "deleted.test.ts#baocao khong lo giao dich da xoa > AC-BAOCAO-17: báo cáo tháng "
+   },
+   "AC-BAOCAO-18": {
+    "status": "PASS",
+    "test": "bot.test.ts#baocao lenh /baocao > AC-BAOCAO-18: người lạ gõ /baocao thì trả 200 và không gọi Telegram"
+   }
+  }
  }
 }
