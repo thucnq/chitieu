@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getHealth, type Health } from './api'
+import { ReportPage } from './report/ReportPage'
 
+/** Report link `/?t=<token>` opens the report; the bare page is the health check. */
 export function App() {
+  const token = new URLSearchParams(window.location.search).get('t')
+  return token === null ? <HealthPage /> : <ReportPage token={token} />
+}
+
+function HealthPage() {
   const [health, setHealth] = useState<Health | null>(null)
   const [error, setError] = useState(false)
 

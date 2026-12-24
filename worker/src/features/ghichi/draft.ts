@@ -9,6 +9,7 @@ import { handleBalanceCommand } from '../thunhap/balance'
 import { handleBudgetCommand } from '../hanmuc/limits'
 import { handleFixedCallback, handleFixedCommand, handleFixedReply } from '../codinh/fixed'
 import { handleViewCommand } from '../xemnhanh/views'
+import { handleReportCommand, type ReportConfig } from '../baocao/bot'
 import { handleHistoryCommand } from '../lichsu/history'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
@@ -19,6 +20,8 @@ export interface BotContext {
   members: Member[]
   sender: Member
   now: number
+  /** Report link settings; absent when REPORT_HMAC_KEY is not configured. */
+  report?: ReportConfig
 }
 
 const DRAFT_TTL_MS = 10 * 60 * 1000
@@ -153,6 +156,7 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
       handleFixedCommand,
       handleViewCommand,
       handleHistoryCommand,
+      handleReportCommand,
     ])
       if (await handler(ctx, msg)) return
     return

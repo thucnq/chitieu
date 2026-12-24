@@ -13,6 +13,13 @@ declare namespace Cloudflare {
     GROUP_CHAT_ID?: string
     MEMBER_IDS?: string
     MEMBER_NAMES?: string
+    REPORT_HMAC_KEY?: string
+    // Report web (ADR 0003): public origin for links, Cloudflare Access check. Config, not secrets.
+    PUBLIC_URL?: string
+    ACCESS_REQUIRED?: string
+    ACCESS_AUD?: string
+    ACCESS_TEAM_DOMAIN?: string
+    REPORT_EMAILS?: string
   }
 }
 type Env = Cloudflare.Env
