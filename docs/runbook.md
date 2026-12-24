@@ -68,7 +68,9 @@ npx wrangler d1 migrations apply DB --remote
 
 Migration trong `worker/migrations/` chỉ thêm (expand-only), không sửa file đã commit. Nếu áp lỗi giữa chừng: không sửa tay bằng `d1 execute`, khôi phục theo "Khôi phục bằng D1 Time Travel" về thời điểm đã ghi rồi sửa migration ở PR mới.
 
-## Khôi phục từ sao lưu R2 vào D1 staging
+## Khôi phục sao lưu R2 vào staging
+
+### Khôi phục từ sao lưu R2 vào D1 staging
 
 Sao lưu nằm ở `backup/YYYY-MM-DD/<bảng>.ndjson` (ngày VN), giữ 90 ngày. Xem danh sách - Đường dẫn: Cloudflare dashboard → R2 → `chitieu-backup` → `backup/`. Dữ liệu tải về là dữ liệu thật: để ngoài repo, xoá sau khi xong, không commit, không gửi cho ai.
 
@@ -92,7 +94,9 @@ rm -rf ~/chitieu-restore
 
 Khôi phục vào **production** từ R2 là thao tác người, chỉ khi Time Travel không còn đủ (quá 30 ngày): cùng các bước, bỏ `--env staging`.
 
-## Khôi phục bằng D1 Time Travel
+## D1 Time Travel
+
+### Khôi phục bằng D1 Time Travel
 
 D1 giữ lịch sử 30 ngày, khôi phục cả database về một thời điểm (mọi thay đổi sau thời điểm đó mất).
 
