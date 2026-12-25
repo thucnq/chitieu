@@ -1,0 +1,126 @@
+{
+ "red": {
+  "ts": "2026-12-25T06:38:33+00:00",
+  "commit": "6c5a1bf",
+  "results": {
+   "AC-INV-01": {
+    "status": "FAIL",
+    "test": "balance.test.ts#inv: số dư tại từng ngày "
+   },
+   "AC-INV-02": {
+    "status": "PASS",
+    "test": "numbers.test.ts#inv: số dư, các cách chia, Telegram = web > AC-INV-02: tổng chi = Σ danh mục = Σ người = Σ ngày = luỹ kế ngày cuối = cố định + linh hoạt; tổng thu = Σ thu theo danh mục; khớp expected.yaml"
+   },
+   "AC-INV-03": {
+    "status": "PASS",
+    "test": "balance.test.ts#inv: số dư tại từng ngày "
+   },
+   "AC-INV-04": {
+    "status": "PASS",
+    "test": "delete-undo.test.ts#inv: xoá mềm và hoàn tác > AC-INV-04: xoá rồi hoàn tác giao dịch mẫu: sau xoá không còn trong tổng nào "
+   },
+   "AC-INV-05": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-05: số giao dịch mới = số lần bấm Lưu / Đã trả thành công lần đầu còn hạn; không đường nào khác tạo giao dịch"
+   },
+   "AC-INV-06": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-06: phát chuỗi một lần và phát lại với mỗi update lặp 1-3 lần "
+   },
+   "AC-INV-07": {
+    "status": "PASS",
+    "test": "cron.test.ts#inv: cron idempotent > AC-INV-07: chạy mỗi cron 2 lần cho cùng thời điểm thì lần 2 không thêm fixed_occurrence, alert_sent, tin Telegram hay object R2 mới"
+   },
+   "AC-INV-08": {
+    "status": "PASS",
+    "test": "history.test.ts#inv: lịch sử golden > AC-INV-08: change_log golden đúng 1 dòng cho mỗi thay đổi và phát lại after_json từ trạng thái rỗng ra đúng các bảng"
+   },
+   "AC-INV-09": {
+    "status": "PASS",
+    "test": "money.test.ts#inv: tiền là số nguyên > AC-INV-09: mọi cột tiền khai báo INTEGER, dữ liệu golden lưu kiểu integer, amount giao dịch và hạn mức > 0"
+   },
+   "AC-INV-10": {
+    "status": "PASS",
+    "test": "vn-day.test.ts#inv: ngày theo giờ VN > AC-INV-10: giao dịch lúc 16:59:59 UTC và 17:00:00 UTC cùng ngày UTC thuộc hai ngày VN khác nhau ở parser, /homnay, /tuan, /thang, hạn mức, báo cáo; 17:00 UTC 31/12 thuộc tháng 01 năm sau"
+   },
+   "AC-INV-11": {
+    "status": "PASS",
+    "test": "budget.test.ts#inv: hạn mức nhất quán > AC-INV-11: % đã tiêu ở thẻ \"Đã lưu\", /hanmuc và API báo cáo cùng bằng Σ chi linh hoạt chưa xoá của danh mục trong tháng / hạn mức"
+   },
+   "AC-INV-12": {
+    "status": "PASS",
+    "test": "trace.test.ts#inv: mọi con số truy được tới dòng > AC-INV-12: mỗi ô số của báo cáo tháng "
+   },
+   "AC-INV-13": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-13: chuỗi có xen tin và nút bấm của người lạ / chat lạ cho cùng D1 nghiệp vụ và cùng tin Telegram như chuỗi đã loại các update đó"
+   },
+   "AC-INV-14": {
+    "status": "PASS",
+    "test": "restore.test.ts#inv: sao lưu và khôi phục nguyên vẹn > AC-INV-14: sao lưu D1 golden rồi khôi phục vào D1 rỗng cho mọi bảng giống hệt và API báo cáo cho kết quả giống hệt"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-25T06:42:32+00:00",
+  "commit": "6c5a1bf",
+  "results": {
+   "AC-INV-01": {
+    "status": "PASS",
+    "test": "balance.test.ts#inv: số dư tại từng ngày "
+   },
+   "AC-INV-02": {
+    "status": "PASS",
+    "test": "numbers.test.ts#inv: số dư, các cách chia, Telegram = web > AC-INV-02: tổng chi = Σ danh mục = Σ người = Σ ngày = luỹ kế ngày cuối = cố định + linh hoạt; tổng thu = Σ thu theo danh mục; khớp expected.yaml"
+   },
+   "AC-INV-03": {
+    "status": "PASS",
+    "test": "balance.test.ts#inv: số dư tại từng ngày "
+   },
+   "AC-INV-04": {
+    "status": "PASS",
+    "test": "delete-undo.test.ts#inv: xoá mềm và hoàn tác > AC-INV-04: xoá rồi hoàn tác giao dịch mẫu: sau xoá không còn trong tổng nào "
+   },
+   "AC-INV-05": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-05: số giao dịch mới = số lần bấm Lưu / Đã trả thành công lần đầu còn hạn; không đường nào khác tạo giao dịch"
+   },
+   "AC-INV-06": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-06: phát chuỗi một lần và phát lại với mỗi update lặp 1-3 lần "
+   },
+   "AC-INV-07": {
+    "status": "PASS",
+    "test": "cron.test.ts#inv: cron idempotent > AC-INV-07: chạy mỗi cron 2 lần cho cùng thời điểm thì lần 2 không thêm fixed_occurrence, alert_sent, tin Telegram hay object R2 mới"
+   },
+   "AC-INV-08": {
+    "status": "PASS",
+    "test": "history.test.ts#inv: lịch sử golden > AC-INV-08: change_log golden đúng 1 dòng cho mỗi thay đổi và phát lại after_json từ trạng thái rỗng ra đúng các bảng"
+   },
+   "AC-INV-09": {
+    "status": "PASS",
+    "test": "money.test.ts#inv: tiền là số nguyên > AC-INV-09: mọi cột tiền khai báo INTEGER, dữ liệu golden lưu kiểu integer, amount giao dịch và hạn mức > 0"
+   },
+   "AC-INV-10": {
+    "status": "PASS",
+    "test": "vn-day.test.ts#inv: ngày theo giờ VN > AC-INV-10: giao dịch lúc 16:59:59 UTC và 17:00:00 UTC cùng ngày UTC thuộc hai ngày VN khác nhau ở parser, /homnay, /tuan, /thang, hạn mức, báo cáo; 17:00 UTC 31/12 thuộc tháng 01 năm sau"
+   },
+   "AC-INV-11": {
+    "status": "PASS",
+    "test": "budget.test.ts#inv: hạn mức nhất quán > AC-INV-11: % đã tiêu ở thẻ \"Đã lưu\", /hanmuc và API báo cáo cùng bằng Σ chi linh hoạt chưa xoá của danh mục trong tháng / hạn mức"
+   },
+   "AC-INV-12": {
+    "status": "PASS",
+    "test": "trace.test.ts#inv: mọi con số truy được tới dòng > AC-INV-12: mỗi ô số của báo cáo tháng "
+   },
+   "AC-INV-13": {
+    "status": "PASS",
+    "test": "sequences.test.ts#inv: chuỗi update ngẫu nhiên qua webhook > AC-INV-13: chuỗi có xen tin và nút bấm của người lạ / chat lạ cho cùng D1 nghiệp vụ và cùng tin Telegram như chuỗi đã loại các update đó"
+   },
+   "AC-INV-14": {
+    "status": "PASS",
+    "test": "restore.test.ts#inv: sao lưu và khôi phục nguyên vẹn > AC-INV-14: sao lưu D1 golden rồi khôi phục vào D1 rỗng cho mọi bảng giống hệt và API báo cáo cho kết quả giống hệt"
+   }
+  }
+ }
+}

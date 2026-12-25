@@ -21,14 +21,14 @@ async function opening(db: D1Database): Promise<Opening | null> {
     .first<Opening>()
 }
 
-/** Opening amount + income - expense over live transactions dated on or after the opening date. */
-async function balance(db: D1Database, o: Opening | null): Promise<number> {
+/** Opening amount + income - expense over live transactions dated from the opening date up to today (AC-INV-01). */
+async function balance(db: D1Database, o: Opening | null, today: string): Promise<number> {
   const row = await db
     .prepare(
       `SELECT COALESCE(SUM(CASE kind WHEN 'thu' THEN amount ELSE -amount END), 0) AS net
-       FROM txn WHERE deleted_at IS NULL AND txn_date >= ?`,
+       FROM txn WHERE deleted_at IS NULL AND txn_date >= ? AND txn_date <= ?`,
     )
-    .bind(o?.as_of_date ?? '')
+    .bind(o?.as_of_date ?? '', today)
     .first<{ net: number }>()
   return (o?.amount ?? 0) + (row?.net ?? 0)
 }
@@ -45,16 +45,17 @@ export async function handleBalanceCommand(ctx: BotContext, msg: TgMessage): Pro
 
 async function showBalance(ctx: BotContext): Promise<void> {
   const o = await opening(ctx.db)
-  const month = vnDate(ctx.now).slice(0, 7)
+  const today = vnDate(ctx.now)
+  const month = today.slice(0, 7)
   const [total, sums] = await Promise.all([
-    balance(ctx.db, o),
+    balance(ctx.db, o, today),
     ctx.db
       .prepare(
         `SELECT COALESCE(SUM(CASE kind WHEN 'thu' THEN amount END), 0) AS thu,
                 COALESCE(SUM(CASE kind WHEN 'chi' THEN amount END), 0) AS chi
-         FROM txn WHERE deleted_at IS NULL AND substr(txn_date, 1, 7) = ?`,
+         FROM txn WHERE deleted_at IS NULL AND substr(txn_date, 1, 7) = ? AND txn_date <= ?`,
       )
-      .bind(month)
+      .bind(month, today)
       .first<{ thu: number; chi: number }>(),
   ])
   const lines = [
@@ -139,7 +140,7 @@ async function setOpening(ctx: BotContext, args: string[]): Promise<void> {
         JSON.stringify({ ...after, version: (before?.version ?? 0) + 1 }),
       ),
   ])
-  const total = await balance(ctx.db, { ...after, version: 0 })
+  const total = await balance(ctx.db, { ...after, version: 0 }, vnDate(ctx.now))
   const [y, m, d] = iso.split('-')
   await ctx.tg.send(
     `Đã đặt số dư đầu kỳ ${money(amount)} từ ngày ${d}/${m}/${y}. Số dư quỹ: ${money(total)}`,
