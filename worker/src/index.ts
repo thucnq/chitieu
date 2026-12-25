@@ -1,6 +1,7 @@
 import { reportApi } from './features/baocao/api'
 import { monthlySummary } from './features/baocao/bot'
 import { fixedCostJob } from './features/codinh/fixed'
+import { backupJob } from './features/saoluu/backup'
 import { speedAlert } from './features/hanmuc/limits'
 import { Telegram } from './features/telegram/api'
 import { readMembers, telegramWebhook } from './features/telegram/webhook'
@@ -35,8 +36,12 @@ export default {
     }
   },
 
-  /** Hourly cron ("0 * * * *"): each job checks the VN hour itself (07:00 fixed costs, 08:00 day-1 summary, 21:00 speed alert). */
+  /** Hourly cron ("0 * * * *"): each job checks the VN hour itself (03:00 backup, 07:00 fixed costs, 08:00 day-1 summary, 21:00 speed alert). */
   async scheduled(controller, env): Promise<void> {
+    // Backup first and independent of the bot config; a failure alert needs the bot (AC-SAOLUU-05).
+    const bot =
+      env.TELEGRAM_BOT_TOKEN && env.GROUP_CHAT_ID ? new Telegram(env.TELEGRAM_BOT_TOKEN, env.GROUP_CHAT_ID) : null
+    await backupJob({ db: env.DB, bucket: env.BACKUP, tg: bot, now: controller.scheduledTime })
     if (!env.TELEGRAM_BOT_TOKEN || !env.GROUP_CHAT_ID) {
       console.warn('scheduled: bot not configured')
       return
