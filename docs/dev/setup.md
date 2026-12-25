@@ -70,6 +70,7 @@ npx wrangler d1 create chitieu-prod
 ```
 
 Mỗi lệnh in ra `database_id`. Chép vào `worker/wrangler.jsonc`: `chitieu-prod` vào `d1_databases` ở cấp ngoài cùng, `chitieu-staging` vào `env.staging.d1_databases`. `database_id` không phải bí mật, commit được.
+`chitieu-staging` đã có `database_id` trong repo. Production còn giá trị placeholder `00000000-0000-0000-0000-000000000000`: phải thay bằng id thật trước khi deploy production.
 
 Áp schema:
 
@@ -207,6 +208,6 @@ curl -sS -X POST http://localhost:8787/api/telegram \
   -d '{"update_id":1,"message":{"message_id":1,"date":0,"chat":{"id":-1,"type":"group"},"from":{"id":1,"is_bot":false,"first_name":"Test"},"text":"/help"}}'
 ```
 
-Kiểm tra như CI: `npm --prefix worker run test -- --run`, `npm --prefix web run test -- --run`, hoặc `bash <plugin>/scripts/dk-check.sh quick`.
+Kiểm tra như CI: `npm --prefix worker run typecheck && npx --prefix worker vitest run` (cùng với web: `npm --prefix web run typecheck && npx --prefix web vitest run`), hoặc `bash <plugin>/scripts/dk-check.sh quick`.
 
 npm ≥ 11 chặn script cài đặt mặc định: cảnh báo `install-scripts` cho `workerd`/`esbuild` không làm hỏng test. Nếu `wrangler dev` báo thiếu binary, chạy `npm --prefix worker install-scripts approve workerd esbuild` (kiểm tra cú pháp với bản npm đang dùng).

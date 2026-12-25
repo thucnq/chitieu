@@ -11,14 +11,16 @@ Không bí mật nào nằm trong repo (repo có thể public). Tài liệu ch�
 | `TELEGRAM_WEBHOOK_SECRET` | secret | Cloudflare secret | `openssl rand -hex 32 \| npx wrangler secret put TELEGRAM_WEBHOOK_SECRET --env staging` |
 | `REPORT_HMAC_KEY` | secret | Cloudflare secret | `openssl rand -hex 32 \| npx wrangler secret put REPORT_HMAC_KEY --env staging` |
 | `GROUP_CHAT_ID`, `MEMBER_IDS`, `MEMBER_NAMES` | cấu hình chứa dữ liệu cá nhân | Cloudflare secret | `npx wrangler secret put <tên> --env staging` |
-| `REPORT_EMAILS`, `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` | cấu hình Access | Cloudflare secret | như trên |
+| `REPORT_EMAILS`, `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN`, `PUBLIC_URL`, `ACCESS_REQUIRED` | cấu hình báo cáo và Access | Cloudflare secret | như trên |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secret CI | GitHub Secrets | `gh secret set <tên>` |
 | Biến chạy cục bộ | giá trị giả | `worker/.dev.vars` (gitignore) | chép từ `worker/.dev.vars.example` |
+
+> TODO(doc): `ADMIN_TOKEN` được khai báo trong `worker/src/env.d.ts` nhưng chưa thấy code nào dùng; xác nhận có cần làm secret và ghi vào bảng trên không.
 
 Production: cùng lệnh, bỏ `--env staging`, người tự chạy.
 
 ## Môi trường
-- `staging`: `wrangler.jsonc` → `env.staging`, bot và nhóm thử nghiệm. Agent deploy bằng `/dk:ship staging`.
+- `staging`: `wrangler.jsonc` → `env.staging`, bot và nhóm thử nghiệm. Mỗi commit vào `main` tự chạy `.github/workflows/staging.yml` (test, migrate, deploy, smoke `/api/health`). Deploy tay: workflow `deploy`, chọn `staging`. Agent có thể deploy bằng `/dk:ship staging`.
 - Production: cấu hình cấp ngoài cùng, bot và nhóm gia đình, domain `chitieu.<domain>` sau Cloudflare Access.
 - Cron: mỗi env đúng 1 Cron Trigger `0 * * * *` (gói free chỉ cho 5 trên cả tài khoản, ADR 0004). `scheduled()` chọn job theo giờ VN: 03:00 sao lưu, 07:00 chi cố định, 21:00 tốc độ chi, 08:00 ngày 1 tổng kết; các giờ khác không làm gì.
 
@@ -183,3 +185,6 @@ Xử lý:
 ## Vận hành
 - Log thời gian thực: `npx wrangler tail --env staging` (production: bỏ `--env`).
 - Xem dữ liệu: `npx wrangler d1 execute DB --env staging --remote --command "select count(*) from txn"`.
+- Sao lưu: cron 03:00 VN ghi `backup/<ngày VN>/<bảng>.ndjson` vào R2 `chitieu-backup-staging` (staging) / `chitieu-backup` (production). Kiểm tra bằng `npx wrangler r2 object get` hoặc Cloudflare dashboard → R2.
+- API báo cáo `/api/report/*` trả 503 "Thiếu cấu hình báo cáo" khi thiếu `REPORT_HMAC_KEY` hoặc `ACCESS_REQUIRED` có giá trị khác `true`/`false`. Webhook `/api/telegram` trả 503 "Thiếu cấu hình bot" khi thiếu `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_TOKEN`, `GROUP_CHAT_ID` hoặc `MEMBER_IDS`/`MEMBER_NAMES`. Xử lý: đặt secret còn thiếu theo mục "Đặt wrangler secrets theo từng env" trong `docs/dev/setup.md`, rồi kiểm `npx wrangler secret list --env staging` (chỉ hiện tên).
+- `/baocao` và tổng kết tháng không gửi link khi thiếu `PUBLIC_URL` (hoặc `REPORT_HMAC_KEY`); đặt `PUBLIC_URL` là gốc công khai của môi trường đó.

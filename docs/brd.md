@@ -158,3 +158,5 @@ Lấy từ `nfr-defaults` của dk, điều chỉnh theo ghi chú họp (Cloudfl
 | Ngày | Phiên bản | Nội dung | Người duyệt |
 |---|---|---|---|
 | 2026-12-16 | 0.1 | Bản nháp đầu từ `docs/scope.md` đã chốt | - |
+| 2026-12-17 | 0.1 | Cron: mỗi env đúng 1 Cron Trigger `0 * * * *` (gói Free giới hạn 5 trigger mỗi tài khoản, ADR 0004); `scheduled()` đổi giờ UTC sang giờ VN để chọn job | - |
+| 2026-12-25 | 0.1 | THUNHAP/INV: `/sodu` số dư và tổng thu chi tháng chỉ tính giao dịch đến hôm nay (giờ VN); chốt OQ-28 | - |
