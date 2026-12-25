@@ -31,3 +31,4 @@
 | 25 | Khoản cố định tạo sau ngày đến hạn của tháng này có gửi bù không? | Cron 07:00 | Không gửi bù, bắt đầu từ tháng sau | Không |
 | 26 | Hai người có cùng bấm được nút trên thẻ của nhau không (vd Chồng bấm ✅ thẻ do Vợ nhắn)? | Nguyên tắc "ngang quyền" | Có, ai bấm cũng được; người bấm ghi vào lịch sử | Không |
 | 27 | Sửa ngày hoặc reply ngày "dd/mm" lớn hơn hôm nay (vd gõ "28/12" lúc 03/01): hiểu là năm trước như parser (OQ-20) hay từ chối vì tương lai như AC-GHICHI/AC-SUAXOA-05? | Đầu tháng 1 không sửa được ngày cuối tháng 12 nếu không gõ năm | Từ chối, người dùng gõ đủ dd/mm/yyyy | Không |
+| 28 | "rau 1,005 triệu" hiểu thế nào? AC-PARSER-01 coi "200,000" là dấu phân cách hàng nghìn, nhưng "1,5 triệu" là thập phân; hiện bot im lặng (không thẻ, không báo lỗi) | Nhập số lẻ hàng nghìn kèm "triệu" | 1.005.000 ₫ (phẩy trước đơn vị triệu/tr/k là thập phân); nếu không chắc thì trả "Số tiền không hợp lệ" thay vì im lặng | Không |
