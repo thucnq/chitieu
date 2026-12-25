@@ -1,0 +1,102 @@
+{
+ "red": {
+  "ts": "2026-12-25T01:39:28+00:00",
+  "commit": "0c0772a",
+  "results": {
+   "AC-DUONGONG-01": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-02": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-03": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-04": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-05": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-06": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-07": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-08": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-09": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-10": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   },
+   "AC-DUONGONG-11": {
+    "status": "FAIL",
+    "test": "(không biên dịch)"
+   }
+  }
+ },
+ "green": {
+  "ts": "2026-12-25T01:50:01+00:00",
+  "commit": "0c0772a",
+  "results": {
+   "AC-DUONGONG-01": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-01: sai hoặc thiếu secret trả 401, không gọi Telegram, không ghi D1"
+   },
+   "AC-DUONGONG-02": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-02: /help từ thành viên gửi đúng 1 sendMessage liệt kê lệnh và ví dụ"
+   },
+   "AC-DUONGONG-03": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-03: người lạ bị bỏ qua "
+   },
+   "AC-DUONGONG-04": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-04: chat riêng hoặc nhóm khác bị bỏ qua"
+   },
+   "AC-DUONGONG-05": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-05: update trùng "
+   },
+   "AC-DUONGONG-06": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-06: update không hỗ trợ bị bỏ qua"
+   },
+   "AC-DUONGONG-07": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-07: body không hợp lệ trả 400 problem+json"
+   },
+   "AC-DUONGONG-08": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-08: thiếu cấu hình trả 503 không lộ secret"
+   },
+   "AC-DUONGONG-09": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-09: production không log nội dung, có update_id và loại xử lý"
+   },
+   "AC-DUONGONG-10": {
+    "status": "PASS",
+    "test": "duongong.test.ts#duongong webhook > AC-DUONGONG-10: lệnh không biết được trả lời 1 tin"
+   },
+   "AC-DUONGONG-11": {
+    "status": "PASS",
+    "test": "staging-workflow.test.ts#AC-DUONGONG-11: .github/workflows/staging.yml > AC-DUONGONG-11: chạy khi push vào nhánh main"
+   }
+  }
+ }
+}

@@ -138,6 +138,12 @@ gh secret set CLOUDFLARE_ACCOUNT_ID
 Hoặc: Đường dẫn: GitHub repo → Settings → Secrets and variables → Actions → New repository secret.
 Environment `production` (Settings → Environments) bật "Required reviewers" để deploy production luôn cần người duyệt.
 
+Mỗi commit vào `main` chạy `.github/workflows/staging.yml`: test worker + web, áp migration và deploy `--env staging`, rồi gọi `/api/health` staging. Bước smoke cần biến (không phải secret) `STAGING_URL`, ví dụ `https://chitieu-staging.<subdomain>.workers.dev`:
+
+```bash
+gh variable set STAGING_URL --body "https://chitieu-staging.<subdomain>.workers.dev"
+```
+
 ## Cấu hình Cloudflare Access
 
 Chỉ 2 email trong gia đình được mở trang báo cáo; webhook Telegram phải đi qua không bị chặn.
