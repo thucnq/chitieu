@@ -11,6 +11,7 @@ import { handleFixedCallback, handleFixedCommand, handleFixedReply } from '../co
 import { handleViewCommand } from '../xemnhanh/views'
 import { handleReportCommand, type ReportConfig } from '../baocao/bot'
 import { handleHistoryCommand } from '../lichsu/history'
+import { handleFallbackCommand } from '../duongong/help'
 import { addDays, budgetLine, cardSummary, vnDate, type CardData } from './format'
 import { shortCode, uuidv7 } from './ids'
 
@@ -148,7 +149,7 @@ function addressedToBot(msg: TgMessage): boolean {
 export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<void> {
   const text = msg.text ?? ''
   if (text.trimStart().startsWith('/')) {
-    // Each handler returns false for commands it does not own; unknown commands stay silent.
+    // Each handler returns false for commands it does not own; /help and unknown commands fall through.
     for (const handler of [
       handleCommand,
       handleBalanceCommand,
@@ -159,6 +160,7 @@ export async function handleMessage(ctx: BotContext, msg: TgMessage): Promise<vo
       handleReportCommand,
     ])
       if (await handler(ctx, msg)) return
+    await handleFallbackCommand(ctx, msg)
     return
   }
 

@@ -15,6 +15,13 @@ async function sameSecret(given: string, expected: string): Promise<boolean> {
   return crypto.subtle.timingSafeEqual(a, b)
 }
 
+type UpdateKind = 'command' | 'message' | 'callback' | 'ignored' | 'duplicate'
+
+/** The only per-update log line: update_id and how it was handled, never content or ids of people. */
+function logUpdate(updateId: number, kind: UpdateKind): void {
+  console.warn('update', updateId, kind)
+}
+
 export function readMembers(env: Env): Member[] | null {
   try {
     return parseMembers(env.MEMBER_IDS ?? '', env.MEMBER_NAMES ?? '')
@@ -62,6 +69,7 @@ export async function telegramWebhook(req: Request, env: Env): Promise<Response>
     ...syncMembers(env.DB, members, now),
   ])
   if (claim?.meta.changes !== 1) {
+    logUpdate(update.update_id, 'duplicate')
     return json({ ok: true })
   }
 
@@ -69,6 +77,7 @@ export async function telegramWebhook(req: Request, env: Env): Promise<Response>
   const fromId = String(update.message?.from?.id ?? update.callback_query?.from.id ?? '')
   const sender = members.find((m) => m.id === fromId)
   if (chatId !== env.GROUP_CHAT_ID || !sender) {
+    logUpdate(update.update_id, 'ignored')
     return json({ ok: true })
   }
 
@@ -77,6 +86,15 @@ export async function telegramWebhook(req: Request, env: Env): Promise<Response>
   const report =
     env.REPORT_HMAC_KEY && env.PUBLIC_URL ? { key: env.REPORT_HMAC_KEY, baseUrl: env.PUBLIC_URL } : undefined
   const ctx: BotContext = { db: env.DB, tg, members, sender, now, ...(report ? { report } : {}) }
+  const text = update.message?.text
+  const kind: UpdateKind = update.callback_query
+    ? 'callback'
+    : typeof text !== 'string'
+      ? 'ignored'
+      : text.trimStart().startsWith('/')
+        ? 'command'
+        : 'message'
+  logUpdate(update.update_id, kind)
   try {
     if (update.callback_query) {
       await handleCallback(ctx, update.callback_query)
