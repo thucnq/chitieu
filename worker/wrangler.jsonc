@@ -29,7 +29,7 @@
     "staging": {
       "name": "chitieu-staging",
       "d1_databases": [
-        { "binding": "DB", "database_name": "chitieu-staging", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "chitieu-staging", "database_id": "74011e48-754d-470f-8895-e5c2ce781031", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [{ "binding": "BACKUP", "bucket_name": "chitieu-backup-staging" }],
       "ai": { "binding": "AI" },
